@@ -48,7 +48,7 @@
     /* Iframe เต็มความกว้างและความสูง หักความสูง Navbar 60px */
     #lesson-iframe {
       width: 100%;
-      height: calc(100vh - 60px);
+      height: calc(100vh - var(--hh, 60px));
       border: none;
       display: block;
       background-color: #F4F8FC;
@@ -127,47 +127,66 @@
       .no-print { display: none !important; }
       .lab-card { box-shadow: none !important; border: 1px solid #94A3B8 !important; }
     }
+    /* แถบเมนู: ย่อทีละขั้นจนเห็นครบทุกปุ่ม (data-fit ตั้งโดย fitHeader) */
+    #hdr-row{height:60px}
+    #main-nav{min-width:0}
+    #main-nav button{flex:none}
+    #hdr:not([data-fit="0"]) #main-nav{gap:2px}
+    #hdr:not([data-fit="0"]) #main-nav button{padding-left:8px;padding-right:8px}
+    #hdr:not([data-fit="0"]) [id^="nav-part"] .ni{display:none}
+    #hdr:is([data-fit="2"],[data-fit="3"],[data-fit="4"]) :is(#hdr-student-pill,#nav-teacher .nl){display:none}
+    #hdr:is([data-fit="3"]) :is(#hdr-brand,#hdr-gl,#main-nav .ni:not(#nav-teacher .ni)){display:none}
+    #hdr[data-fit="4"] #hdr-row{height:auto;flex-wrap:wrap;padding-top:6px;padding-bottom:4px;row-gap:4px}
+    #hdr[data-fit="4"] #hdr-gl{display:none}
+    #hdr[data-fit="4"] #main-nav{order:3;width:100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+    #hdr[data-fit="4"] #main-nav button{padding:3px 0;line-height:1.25;text-align:center}
+    #hdr[data-fit="4"] #main-nav .ni{display:block;font-size:16px}
+    #hdr[data-fit="4"] #main-nav .nl{display:block;font-size:11px}
+    #hdr[data-fit="4"] #nav-teacher{display:none}
+    @media (max-width:440px){#hdr[data-fit="4"] #main-nav .nl{font-size:10.5px}#hdr[data-fit="4"] #hdr-brand{display:none}}
+    @media (max-width:360px){#hdr[data-fit="4"] #hdr-brand{display:none}#hdr[data-fit="4"] #main-nav .nl{font-size:9.5px}}
+    @media (max-width:340px){#hdr[data-fit="4"] #main-nav .nl{font-size:8.5px}}
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- ==================== TOP NAVBAR (ความสูงคงที่ 60px) ==================== -->
-  <header class="sticky top-0 z-40 h-[60px] bg-white/95 backdrop-blur border-b-2 border-sky-100 shadow-sm no-print">
-    <div class="max-w-7xl mx-auto h-full px-3 sm:px-4 flex items-center justify-between gap-2">
+  <header id="hdr" data-fit="0" class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-2 border-sky-100 shadow-sm no-print">
+    <div id="hdr-row" class="mx-auto px-3 sm:px-4 flex items-center justify-between gap-2">
 
       <!-- Brand -->
       <div onclick="switchView('home')" class="flex items-center gap-2 cursor-pointer shrink-0">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white flex items-center justify-center shadow-sm font-heading font-bold text-base">
           ⬡
         </div>
-        <div class="hidden lg:block leading-tight">
+        <div id="hdr-brand" class="leading-tight whitespace-nowrap">
           <p class="font-heading font-bold text-sm text-slate-900">ชุดกิจกรรม โคพอลิเมอร์</p>
           <p class="text-[11px] text-slate-500">เคมี ม.6 · POE</p>
         </div>
       </div>
 
       <!-- Main Navigation Tabs -->
-      <nav aria-label="แถบเมนูหลัก" class="flex items-center gap-1 overflow-x-auto no-scrollbar text-xs sm:text-sm font-heading font-semibold">
-        <button id="nav-home" onclick="switchView('home')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer">🏠 หน้าหลัก</button>
-        <button id="nav-pretest" onclick="switchView('pretest')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer">📝 Pre-test</button>
-        <button id="nav-part1" onclick="switchView('part1')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer">1️⃣ ตอนที่ 1</button>
-        <button id="nav-part2" onclick="switchView('part2')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer">2️⃣ ตอนที่ 2</button>
-        <button id="nav-part3" onclick="switchView('part3')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer">3️⃣ ตอนที่ 3</button>
-        <button id="nav-exitticket" onclick="switchView('exitticket')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer">🎫 ตั๋วออก</button>
-        <button id="nav-posttest" onclick="switchView('posttest')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer">✅ Post-test</button>
-        <button id="nav-teacher" onclick="window.open('teacher.html', '_blank', 'noopener')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer">💻 หน้าครู</button>
+      <nav aria-label="แถบเมนูหลัก" id="main-nav" class="flex items-center gap-1 text-sm font-heading font-semibold">
+        <button id="nav-home" onclick="switchView('home')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer"><span class="ni">🏠 </span><span class="nl">หน้าหลัก</span></button>
+        <button id="nav-pretest" onclick="switchView('pretest')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer"><span class="ni">📝 </span><span class="nl">Pre-test</span></button>
+        <button id="nav-part1" onclick="switchView('part1')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer"><span class="ni">1️⃣ </span><span class="nl">ตอนที่ 1</span></button>
+        <button id="nav-part2" onclick="switchView('part2')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer"><span class="ni">2️⃣ </span><span class="nl">ตอนที่ 2</span></button>
+        <button id="nav-part3" onclick="switchView('part3')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer"><span class="ni">3️⃣ </span><span class="nl">ตอนที่ 3</span></button>
+        <button id="nav-exitticket" onclick="switchView('exitticket')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer"><span class="ni">🎫 </span><span class="nl">ตั๋วออก</span></button>
+        <button id="nav-posttest" onclick="switchView('posttest')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer"><span class="ni">✅ </span><span class="nl">Post-test</span></button>
+        <button id="nav-teacher" onclick="window.open('teacher.html', '_blank', 'noopener')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer" title=หน้าครู aria-label=หน้าครู><span class="ni">💻 </span><span class="nl">หน้าครู</span></button>
       </nav>
 
       <!-- Student Pill & Glossary -->
-      <div class="flex items-center gap-1.5 shrink-0">
+      <div id="hdr-right" class="flex items-center gap-1.5 shrink-0">
         <span id="hdr-stars" class="px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs sm:text-sm font-heading font-bold whitespace-nowrap" title="ดาวสะสมจากตอนที่ 1–3">⭐ 0/14</span>
-        <span id="hdr-student-pill" class="hidden xl:inline-block px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-heading font-bold text-slate-700">
+        <span id="hdr-student-pill" class="inline-block whitespace-nowrap px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-heading font-bold text-slate-700">
           👤 ยังไม่ระบุรหัส
         </span>
         <span id="hdr-sync" class="hidden text-base shrink-0"></span>
         <button id="hdr-sfx" onclick="UISound.set(!UISound.on)" class="w-9 h-9 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-300 text-base cursor-pointer shrink-0">🔊</button>
         <button onclick="openGlossary()" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-heading font-semibold cursor-pointer whitespace-nowrap" title="คำย่อควรรู้">
-          📖 <span class="hidden sm:inline">คำย่อ</span>
+          📖 <span id="hdr-gl">คำย่อ</span>
         </button>
       </div>
     </div>
@@ -597,6 +616,17 @@
       }
     }
 
+    // ย่อแถบเมนูทีละขั้นจนเห็นครบทุกปุ่ม ขั้นสุดท้ายแยกเป็นสองแถว
+    function fitHeader() {
+      const h = document.getElementById('hdr'), row = document.getElementById('hdr-row');
+      for (let i = 0; i <= 4; i++) { h.dataset.fit = i; if (i === 4 || row.scrollWidth <= row.clientWidth && [...document.querySelectorAll('#main-nav button')].every(b => b.getBoundingClientRect().right <= document.getElementById('hdr-right').getBoundingClientRect().left)) break; }
+      document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px');
+    }
+    fitHeader();
+    window.addEventListener('resize', fitHeader); window.addEventListener('load', fitHeader);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHeader);
+    new MutationObserver(fitHeader).observe(document.getElementById('hdr-right'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+
     // ==================== 3. RECEIVE NAVIGATION SIGNALS FROM IFRAMES ====================
     window.addEventListener('message', function (event) {
       const data = event.data;
@@ -631,7 +661,7 @@
       if (!App.studentId && data.studentId) {
         App.studentId = String(data.studentId).trim();
         const pill = document.getElementById('hdr-student-pill');
-        if (pill) pill.textContent = `👤 ${App.studentId} · ${App.group}`;
+        if (pill) pill.textContent = `👤 ${App.studentId}`;
       }
       let summary = '';
       if (part === 'part1') summary = `ทำนาย ${p.prediction || '-'} ${p.predictionMatched ? '(ตรงผล)' : '(ปรับแนวคิด)'}`;
@@ -683,7 +713,7 @@
       let trophy = null;
       if (st.part1 && st.part2 && st.part3) {
         if (total >= STAR_TOTAL) trophy = { key: 'gold', icon: '🥇', name: 'ถ้วยทอง', title: 'ขอแสดงความยินดี! คุณคือสุดยอดนักออกแบบโคพอลิเมอร์', msg: 'คุณทบทวนจนได้ดาวครบ 14 ดวง และใช้หลักฐานจากการทดลองเลือกวัสดุได้อย่างยอดเยี่ยม', bg: 'linear-gradient(135deg,#FEF9C3,#FDE68A)', ring: '#F59E0B' };
-        else if (total >= STAR_SILVER) trophy = { key: 'silver', icon: '🥈', name: 'ถ้วยเงิน', title: 'ขอแสดงความยินดี! คุณคือนักเคมีวัสดุฝีมือดี', msg: 'คุณผ่านการทดลองครบทั้ง 3 ตอน และเชื่อมโยงการจัดเรียงมอนอเมอร์กับสมบัติได้ดีมาก', bg: 'linear-gradient(135deg,#F1F5F9,#CBD5E1)', ring: '#64748B' };
+        else if (total >= STAR_SILVER) trophy = { key: 'silver', icon: '🥈', name: 'ถ้วยเงิน', title: 'ขอแสดงความยินดี! คุณคือนักเคมีวัสดุฝีมือดี', msg: 'คุณผ่านการทดลองครบทั้ง 3 ตอน และเชื่อมโยงการจัดเรียงตัวมอนอเมอร์กับสมบัติพอลิเมอร์ได้ดีมาก', bg: 'linear-gradient(135deg,#F1F5F9,#CBD5E1)', ring: '#64748B' };
         else trophy = { key: 'bronze', icon: '🥉', name: 'ถ้วยทองแดง', title: 'ขอแสดงความยินดี! คุณผ่านเส้นทางนักเคมีวัสดุครบแล้ว', msg: 'คุณผ่านการทดลองครบทั้ง 3 ตอน ลองทบทวนอีกครั้งเพื่อสะสมดาวและพิชิตถ้วยระดับสูงขึ้น', bg: 'linear-gradient(135deg,#FFEDD5,#FDBA74)', ring: '#C2410C' };
       }
       return { st, total, badges, trophy, allDone };
@@ -905,7 +935,7 @@
       if (App.studentId !== code) restoreStudent(code);
       App.studentId = code;
       App.group = grpVal;
-      document.getElementById('hdr-student-pill').textContent = `👤 ${App.studentId} · ${App.group}`;
+      document.getElementById('hdr-student-pill').textContent = `👤 ${App.studentId}`;
       fb.textContent = '⏳ กำลังเชื่อมต่อระบบ...';
       fb.className = 'text-sm text-slate-600 font-bold';
       fb.classList.remove('hidden');
@@ -1391,7 +1421,7 @@
     // ใบเกียรติบัตร: วาดด้วย canvas ชุดเดียว ใช้ทั้งบนจอ (ริบบิ้นเคลื่อนไหว) และไฟล์ PNG จึงหน้าตาเหมือนกัน · ไม่มีชื่อนักเรียน
     const CERT_THEME = {
       gold:   { t: ['#FDE68A', '#F59E0B', '#B45309'], rib: ['#FDE047', '#F59E0B'], bg: ['#8B5CF6', '#6D28D9'], glow: '#FDE68A', l2: 'คุณคือสุดยอดนักออกแบบโคพอลิเมอร์', msg: ['ทบทวนจนได้ดาวครบ 14 ดวง', 'และใช้หลักฐานจากการทดลองเลือกวัสดุได้ยอดเยี่ยม'] },
-      silver: { t: ['#F8FAFC', '#94A3B8', '#475569'], rib: ['#F1F5F9', '#94A3B8'], bg: ['#60A5FA', '#2563EB'], glow: '#E0F2FE', l2: 'คุณคือนักเคมีวัสดุฝีมือดี', msg: ['ผ่านการทดลองครบทั้ง 3 ตอน', 'และเชื่อมโยงการจัดเรียงกับสมบัติได้ดีมาก'] },
+      silver: { t: ['#F8FAFC', '#94A3B8', '#475569'], rib: ['#F1F5F9', '#94A3B8'], bg: ['#60A5FA', '#2563EB'], glow: '#E0F2FE', l2: 'คุณคือนักเคมีวัสดุฝีมือดี', msg: ['ผ่านการทดลองครบทั้ง 3 ตอน', 'และเชื่อมโยงการจัดเรียงตัวมอนอเมอร์กับสมบัติพอลิเมอร์ได้ดีมาก'] },
       bronze: { t: ['#FED7AA', '#EA580C', '#7C2D12'], rib: ['#FDBA74', '#EA580C'], bg: ['#2DD4BF', '#0F766E'], glow: '#FEF3C7', l2: 'คุณผ่านเส้นทางนักเคมีวัสดุครบแล้ว', msg: ['ผ่านการทดลองครบทั้ง 3 ตอน', 'ทบทวนเก็บดาวเพิ่ม แล้วลุ้นถ้วยใบถัดไป'] }
     };
     const CW = 1200, CH = 1250, CX = 600, CY = 300;
@@ -1557,7 +1587,7 @@
         if (cur) {
           restoreStudent(cur);
           const pill = document.getElementById('hdr-student-pill');
-          if (pill) pill.textContent = `👤 ${App.studentId} · ${App.group}`;
+          if (pill) pill.textContent = `👤 ${App.studentId}`;
           const m = cur.match(/^(\d)(\d{2})-(\d+)-(G(\d+)|R)$/);
           if (m) {
             document.getElementById('login-room').value = `${m[1]}/${Number(m[2])}`;
