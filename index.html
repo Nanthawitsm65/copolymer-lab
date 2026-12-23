@@ -280,6 +280,7 @@
       <div id="home-trophy" class="no-print" style="margin-top:22px"></div>
       <div class="hx-teach no-print"><div class="ic">💻</div><div style="flex:1;min-width:220px"><div style="font-size:12px;font-weight:700;opacity:.75">สำหรับครู · 🔒 เฉพาะผู้สอน</div><div class="font-heading" style="font-size:19px;font-weight:700">ระบบติดตามผลการเรียนรู้</div><div style="font-size:14px;opacity:.85">สรุปผลสัมฤทธิ์รายบุคคล ตรวจสอบความก้าวหน้าของผู้เรียน และสรุปผล · CSV · PDF</div></div>
         <button onclick="window.open('teacher.html', '_blank', 'noopener')" class="btn-3d" style="width:270px;color:#fff;background:linear-gradient(180deg,#475569 0%,#1E293B 55%,#0F172A 100%);box-shadow:0 6px 0 #000,inset 0 2px 0 rgba(255,255,255,.25);border:1px solid #334155">เข้าสู่พื้นที่ครูผู้สอน →</button></div>
+      <p class="no-print" style="text-align:center;font-size:12px;color:#64748B;margin:14px 0 0">เสียงฉลอง: เครื่องดนตรีจาก <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener" style="text-decoration:underline">FluidR3 GM</a> (CC BY 3.0) เรียบเรียงใหม่ · เสียงปรบมือและพลุจาก SFX Kit by Wyzowl (CC0)</p>
     </section>
 
     <!-- ==================== VIEW 1: PRE-TEST ==================== -->
@@ -383,7 +384,7 @@
         } catch (e) {}
       },
       set(on) {
-        this.on = on;
+        this.on = on; if (!on && typeof Cheer !== 'undefined') Cheer.stop();
         const b = document.getElementById('hdr-sfx');
         if (b) { b.textContent = on ? '🔊' : '🔇'; b.title = b.ariaLabel = on ? 'เสียงคลิก: เปิด (กดเพื่อปิด)' : 'เสียงคลิก: ปิด (กดเพื่อเปิด)'; }
         try { localStorage.setItem('copolymer_sfx_v1', on ? '1' : '0'); } catch (e) {}
@@ -399,39 +400,25 @@
       }
     };
 
-    // ==================== เสียงฉลองถ้วย (สร้างด้วยโค้ด ไม่ใช้ไฟล์เสียง) ทองแดง = ปรบมือ · เงิน = แตร + ปรบมือ · ทอง = แตรเต็มวง + โห่ร้อง + ปรบมือ ====================
+    // ==================== เสียงฉลองถ้วย (เสียงเครื่องดนตรีและเสียงปรบมืออัดจริง) ทองแดง = ฮาร์ปกับระฆัง · เงิน = แตรคู่ · ทอง = วงเต็มกับพลุ ====================
     const Cheer = {
-      busy: 0,
-      len: { bronze: 2.6, silver: 3.6, gold: 5.6 },
-      render(ctx, tier) {
-        const T = ctx.currentTime + 0.05, out = ctx.createDynamicsCompressor(), master = ctx.createGain(), hz = m => 440 * Math.pow(2, (m - 69) / 12);
-        out.threshold.value = -14; out.ratio.value = 5; master.gain.value = 0.6; out.connect(master); master.connect(ctx.destination);
-        const nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-        const env = (g, t, a, vol, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + a); g.gain.setValueAtTime(vol, t + Math.max(a, d * 0.65)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); };
-        const noise = (t, d, f, q, vol, a) => { const s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = nb; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; env(g, t, a, vol, d); s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * 0.8); s.stop(t + d + 0.02); };
-        // ปรบมือ: เสียงตบสั้นๆ จำนวนมากซ้อนกัน
-        const claps = (t, d, per, vol) => { for (let i = 0; i < d * per; i++) { const q = Math.random(), k = Math.min(1, q * 6, (1 - q) * 2.6); noise(t + q * d, 0.03 + Math.random() * 0.03, 900 + Math.random() * 1500, 1.1, vol * k * (0.5 + Math.random() * 0.7) + 0.0002, 0.002); } };
-        const horn = (t, m, d, vol) => [-5, 6].forEach(c => { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = c; f.type = 'lowpass'; f.frequency.setValueAtTime(700, t); f.frequency.linearRampToValueAtTime(3000, t + 0.05); f.frequency.linearRampToValueAtTime(1900, t + d); env(g, t, 0.025, vol, d); o.connect(f); f.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.02); });
-        const bell = (t, m, vol) => { [1, 2.76].forEach((k, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = hz(m) * k; g.gain.setValueAtTime(vol / (1 + i * 3), t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.72); }); };
-        // โห่ร้อง "เฮ!": หลายเสียงร้องพร้อมกันผ่านช่องเสียงสระ + เสียงฝูงชน
-        const hey = (t, d, vol) => {
-          const bus = ctx.createGain(); bus.gain.value = 1;
-          [[560, 5, 1], [1750, 8, 0.55], [2600, 9, 0.3]].forEach(([f, q, v]) => { const b = ctx.createBiquadFilter(), g = ctx.createGain(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.value = v; bus.connect(b); b.connect(g); g.connect(out); });
-          for (let i = 0; i < 16; i++) { const o = ctx.createOscillator(), g = ctx.createGain(), f0 = (i % 2 ? 165 : 290) * (0.85 + Math.random() * 0.4), s = t + Math.random() * 0.09; o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, s); o.frequency.linearRampToValueAtTime(f0 * 1.28, s + d * 0.3); o.frequency.linearRampToValueAtTime(f0 * 0.95, s + d); env(g, s, 0.06, vol, d); o.connect(g); g.connect(bus); o.start(s); o.stop(s + d + 0.05); }
-          noise(t, d, 1300, 0.7, vol * 0.9, 0.08);
-        };
-        if (tier === 'bronze') { [72, 76, 79].forEach((m, i) => bell(T + i * 0.13, m, 0.2)); claps(T + 0.3, 2.2, 60, 0.75); }
-        else if (tier === 'silver') { [[67, 0, 0.16], [67, 0.18, 0.16], [72, 0.36, 0.3], [76, 0.7, 0.26], [79, 1, 0.95]].forEach(([m, s, d]) => horn(T + s, m, d, 0.13)); [72, 76].forEach(m => horn(T + 1, m, 0.95, 0.07)); claps(T + 1.1, 2.4, 75, 0.7); }
-        else {
-          [[67, 0, 0.14], [67, 0.15, 0.14], [67, 0.3, 0.14], [72, 0.46, 0.5], [67, 0.98, 0.2], [72, 1.2, 0.2], [76, 1.42, 0.2], [79, 1.64, 1.25]].forEach(([m, s, d]) => { horn(T + s, m, d, 0.12); horn(T + s, m - 12, d, 0.06); });
-          [72, 76, 84].forEach(m => horn(T + 1.64, m, 1.25, 0.06));
-          hey(T + 1.75, 0.55, 0.11); hey(T + 2.5, 0.55, 0.12); hey(T + 3.25, 1.5, 0.14); claps(T + 1.7, 3.7, 85, 0.6);
-          [84, 88, 91, 96, 91, 96, 100].forEach((m, i) => bell(T + 3.2 + i * 0.11, m, 0.09));
-        }
+      buf: {}, src: null, gain: null, want: 0,
+      ctx() { if (!UISound.ctx) UISound.ctx = new (window.AudioContext || window.webkitAudioContext)(); return UISound.ctx; },
+      load(tier) {
+        if (!this.buf[tier]) this.buf[tier] = fetch(`cheer_${tier}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => this.ctx().decodeAudioData(b, ok, no))).catch(() => { delete this.buf[tier]; return null; });
+        return this.buf[tier];
       },
-      play(tier) {
-        if (!UISound.on || performance.now() < this.busy) return;
-        try { if (!UISound.ctx) UISound.ctx = new (window.AudioContext || window.webkitAudioContext)(); UISound.ctx.resume(); this.render(UISound.ctx, tier); this.busy = performance.now() + (this.len[tier] || 3) * 1000 - 400; } catch (e) {}
+      warm() { try { ['bronze', 'silver', 'gold'].forEach(k => this.load(k)); } catch (e) {} },
+      stop() { this.want++; if (!this.src) return; try { const c = this.ctx(); this.gain.gain.setTargetAtTime(0, c.currentTime, 0.08); this.src.stop(c.currentTime + 0.4); } catch (e) {} this.src = null; },
+      async play(tier) {
+        if (!UISound.on) return;
+        try {
+          this.stop(); const id = this.want, c = this.ctx(); c.resume();
+          const b = await this.load(tier); if (id !== this.want) return;
+          if (!b) { UISound.play('chime'); return; }
+          const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = 0.9; s.connect(g); g.connect(c.destination); s.start();
+          s.onended = () => { if (this.src === s) this.src = null; }; this.src = s; this.gain = g;
+        } catch (e) {}
       }
     };
 
@@ -587,6 +574,7 @@
       });
 
       const isPartView = Boolean(PART_FILES[view]);
+      if (isPartView) Cheer.warm(); else Cheer.stop();
       if (isPartView) {
         mainContainer.classList.add('hidden');
         iframeSection.classList.remove('hidden');
@@ -1509,7 +1497,7 @@
       };
       requestAnimationFrame(frame);
     }
-    function closeCelebrate() { const m = document.getElementById('celebrate-modal'); if (m) m.remove(); }
+    function closeCelebrate() { const m = document.getElementById('celebrate-modal'); if (m) { m.remove(); Cheer.stop(); } }
     // ฉลองเมื่อได้ถ้วยใบใหม่ หรือเมื่อใบเกียรติบัตรเปิดให้ดาวน์โหลด (ครั้งละ 1 หน ต่อรหัส)
     function celebrate(delay) {
       const sc = computeStars(); if (!sc.trophy || !App.studentId) return;
