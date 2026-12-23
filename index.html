@@ -601,6 +601,7 @@
     window.addEventListener('message', function (event) {
       const data = event.data;
       if (data && data.type === 'SAVE_RESULT') { receivePartResult(data); return; }
+      if (data && data.type === 'SYNC_ASK') { Online.tellPart(); return; }
       if (data && data.type === 'SFX') { UISound.set(Boolean(data.on)); return; }
       if (data && data.type === 'BGM') { App.partBgm = ['upbeat', 'quest', 'marimba'].includes(data.style) ? data.style : 'off'; return; }
       if (!data || data.type !== 'NAVIGATE') return;
@@ -622,7 +623,7 @@
       }
     });
 
-    // รับผลที่นักเรียนกด "ส่งผลเข้าระบบ" จากตอนที่ 1–3
+    // รับผลที่ตอนที่ 1–3 ส่งมาเองเมื่อนักเรียนทำจบ
     function receivePartResult(data) {
       const part = data.completed;
       if (!Object.prototype.hasOwnProperty.call(App.completed, part)) return;
@@ -765,17 +766,26 @@
       },
       async flush() {
         if (this.flushing || !this.ready()) { this.badge(); return; }
-        this.flushing = true; this.badge();
+        this.flushing = true; this.fail = false; let stopped = false; this.badge();
         try {
           for (const item of this.queue()) {
             const d = await this.call(item, 2);
-            if (d.ok || !['NETWORK', 'BUSY', 'ERROR'].includes(d.code)) this.save(this.queue().filter(x => x.id !== item.id));
-            else break;
+            if (d.ok || !['NETWORK', 'BUSY', 'ERROR'].includes(d.code)) { if (!d.ok) this.fail = true; this.save(this.queue().filter(x => x.id !== item.id)); }
+            else { stopped = true; break; }
             if (d.ok) applyServerState(d.state);
           }
         } finally { this.flushing = false; this.badge(); }
+        if (!stopped && this.queue().length) this.flush();   // มีผลใหม่เข้ามาระหว่างส่ง
+      },
+      // บอกสถานะการส่งและดาวให้หน้าสรุปของตอนที่เปิดอยู่
+      tellPart() {
+        const part = App.currentView, fr = document.querySelector('iframe'); if (!STAR_MAX[part] || !fr || !fr.contentWindow) return;
+        const n = this.queue().length;
+        const state = !this.ready() || this.fail ? 'fail' : !n ? 'sent' : this.flushing ? 'sending' : 'wait';
+        fr.contentWindow.postMessage({ type: 'SYNC', state, stars: computeStars().st[part], max: STAR_MAX[part] }, '*');
       },
       badge() {
+        this.tellPart();
         const el = document.getElementById('hdr-sync'); if (!el) return;
         const n = this.queue().length;
         el.classList.toggle('hidden', !App.studentId);
@@ -959,7 +969,7 @@
         const got = sc.st[starKey[k]], mx = STAR_MAX[starKey[k]];
         btn.dataset.label = btn.dataset.label || btn.textContent;
         btn.textContent = !done[k] ? btn.dataset.label : got < mx ? '🔁 ทบทวนเก็บดาว' : '🔁 ทบทวนซ้ำ';
-        const note = done[k] && got === 0 ? ' <span style="font-size:12px;color:#64748B;font-weight:600">(กด “ส่งผลเข้าระบบ” ในตอนนี้เพื่อรับดาว)</span>' : '';
+        const note = done[k] && got === 0 ? ' <span style="font-size:12px;color:#64748B;font-weight:600">(ทำช่วงอธิบายให้จบเพื่อรับดาว)</span>' : '';
         stars.innerHTML = `⭐ ${got}/${mx} ดาว${note}`;
       });
       const ht = document.getElementById('home-trophy');
@@ -1346,11 +1356,11 @@
     function starTodo() {
       const P = App.parts || {}, out = [], go = (v, t) => `<button onclick="switchView('${v}')" style="display:block;width:100%;text-align:left;background:#fff;border:2px solid #FCD34D;border-radius:14px;padding:10px 14px;font-size:15px;font-weight:600;color:#78350F;cursor:pointer">🔁 ${t}</button>`;
       [['part1', 'ตอนที่ 1'], ['part2', 'ตอนที่ 2']].forEach(([k, l]) => {
-        if (!P[k] || P[k].revised === undefined) out.push(go(k, `${l}: ทำให้ครบแล้วกดส่งผล (+3 ดวงขึ้นไป)`));
+        if (!P[k] || P[k].revised === undefined) out.push(go(k, `${l}: ทำให้จบทุกช่วง (+3 ดวงขึ้นไป)`));
         else if (P[k].revised !== 0) out.push(go(k, `${l}: เลือก “อธิบายใหม่” แล้วตอบถูกตั้งแต่ครั้งแรกทุกข้อ (+1 ดวง)`));
       });
       const c = (P.part3 && P.part3.cases) || {}, codes = Object.keys(c);
-      if (!codes.length) out.push(go('part3', 'ตอนที่ 3: แก้โจทย์ลูกค้าให้ครบ 3 โจทย์แล้วกดส่งผล (+6 ดวง)'));
+      if (!codes.length) out.push(go('part3', 'ตอนที่ 3: แก้โจทย์ลูกค้าให้ครบ 3 โจทย์ (สูงสุด +6 ดวง)'));
       else {
         if (codes.length < 3) out.push(go('part3', `ตอนที่ 3: ทำอีก ${3 - codes.length} โจทย์ที่ยังไม่ได้ทำ (+${3 - codes.length} ดวง)`));
         if (!codes.some(k => c[k].wrong === 0)) out.push(go('part3', 'ตอนที่ 3: เลือก “อธิบายใหม่” ให้ถูกตั้งแต่ครั้งแรก 1 โจทย์ (+1 ดวง)'));
