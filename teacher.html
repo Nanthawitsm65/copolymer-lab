@@ -71,15 +71,15 @@
   </div>
   <div class="two">
     <div class="card"><h2>ดาวเฉลี่ยของแต่ละกลุ่ม</h2><p class="sub">เต็ม 20 ดาว</p><div id="groups"></div></div>
-    <div class="card"><h2>ถ้วยรางวัลของห้อง</h2><p class="sub">ผู้ที่ทำครบทั้ง 5 ด่าน</p>
+    <div class="card"><h2>ถ้วยรางวัลของห้อง</h2><p class="sub">ผู้ที่ทำครบทั้ง 6 ด่าน</p>
       <div class="cups"><div style="background:#FEF3C7">🥇 ถ้วยทอง<span class="num" id="cG"></span></div><div style="background:#E2E8F0">🥈 ถ้วยเงิน<span class="num" id="cS"></span></div><div style="background:#FFEDD5">🥉 ถ้วยทองแดง<span class="num" id="cB"></span></div></div></div>
   </div>
 </main>
 
 <main id="table" hidden>
   <div class="note np">หน้านี้มีรหัสและคะแนนรายบุคคล ไม่ควรแสดงบนจอให้นักเรียนเห็น</div>
-  <div class="card" style="overflow-x:auto"><h2>คะแนนรายบุคคล</h2><p class="sub" id="tErr"></p>
-    <table><thead><tr><th>รหัส</th><th class="c">Pre</th><th>ตอนที่ 1</th><th>ตอนที่ 2</th><th>ตอนที่ 3</th><th class="c">Post 1</th><th class="c">Post 2</th><th class="c">ดาว</th><th>ถ้วย</th><th>ประเมินตนเอง</th><th>Exit Ticket</th><th class="c">เครื่อง</th><th class="c np">ให้สอบใหม่</th></tr></thead><tbody id="body"></tbody></table></div>
+  <div class="card" style="overflow-x:auto"><h2>คะแนนรายบุคคล</h2><p class="sub" id="tick"></p><p class="sub" id="tErr"></p>
+    <table><thead><tr><th>รหัส</th><th class="c">Pre</th><th>ตอนที่ 1</th><th>ตอนที่ 2</th><th>ตอนที่ 3</th><th class="c">Post 1</th><th class="c">Post 2</th><th class="c">ดาว</th><th>ถ้วย</th><th>ประเมินตนเอง</th><th>ตั๋วออก</th><th class="c">เครื่อง</th><th class="c np">ให้สอบใหม่</th></tr></thead><tbody id="body"></tbody></table></div>
 </main>
 
 <script>
@@ -129,14 +129,17 @@
     $('kN').textContent = n + ' คน'; $('kPre').textContent = a === null ? '–' : a.toFixed(1) + ' / 4'; $('kPost').textContent = b === null ? '–' : b.toFixed(1) + ' / 4';
     $('kGain').textContent = a === null ? '–' : (b - a >= 0 ? '+' : '') + (b - a).toFixed(1);
     const c = f => list.filter(f).length, P = (l, k, col) => bar(l, n ? k / n * 100 : 0, col, `${k}/${n}`);
-    $('prog').innerHTML = P('Pre-test', c(r => r.pre.done), '#EA580C') + P('ตอนที่ 1', c(r => r.completed.part1), '#059669') + P('ตอนที่ 2', c(r => r.completed.part2), '#0284C7') + P('ตอนที่ 3', c(r => r.completed.part3), '#7C3AED') + P('Post-test', c(r => r.post.done), '#DB2777');
+    $('prog').innerHTML = P('Pre-test', c(r => r.pre.done), '#EA580C') + P('ตอนที่ 1', c(r => r.completed.part1), '#059669') + P('ตอนที่ 2', c(r => r.completed.part2), '#0284C7') + P('ตอนที่ 3', c(r => r.completed.part3), '#7C3AED') + P('🎫 ตั๋วออก', c(r => r.post.conveyor), '#0F766E') + P('Post-test', c(r => r.post.done), '#DB2777');
     const pc = f => both.length ? Math.round(both.filter(f).length / both.length * 100) : 0;
     $('mis').innerHTML = both.length ? [['คิดว่าแค่ผสมกันก็เหมือนต่อเป็นสายเดียว', 'm1'], ['ยังไม่เห็นว่าการจัดเรียงมีผลต่อสมบัติ', 'm2']].map(([l, k]) => `<div style="font-weight:700;font-size:18px;margin-top:12px">${l}</div>` + bar('ก่อนเรียน', pc(r => r.pre[k]), '#94A3B8', pc(r => r.pre[k]) + '%') + bar('หลังเรียน', pc(r => r.post[k]), '#2563EB', pc(r => r.post[k]) + '%')).join('') : '<p>ยังไม่มีผู้ที่ทำครบทั้งสองแบบทดสอบ</p>';
     const gs = {}; list.forEach(r => { const k = ($('room').value || rooms.length < 2 ? '' : roomOf(r) + ' ') + groupOf(r); (gs[k] = gs[k] || []).push(r.stars); });
     $('groups').innerHTML = Object.keys(gs).sort((x, y) => x.localeCompare(y, 'th', { numeric: true })).map(k => bar(esc(k), avg(gs[k]) / 20 * 100, '#F59E0B', '⭐ ' + avg(gs[k]).toFixed(1))).join('') || '<p>ยังไม่มีข้อมูล</p>';
     $('cG').textContent = c(r => r.trophy === 'ถ้วยทอง'); $('cS').textContent = c(r => r.trophy === 'ถ้วยเงิน'); $('cB').textContent = c(r => r.trophy === 'ถ้วยทองแดง');
     const pt = (r, k) => r.completed[k] ? '✅ ' + esc((r.parts[k] || {}).summary || '') : '○';
-    $('body').innerHTML = list.map(r => `<tr><td style="white-space:nowrap"><b>${esc(r.sid)}</b></td><td class="c">${r.pre.done ? r.pre.score : '-'}</td><td>${pt(r, 'part1')}</td><td>${pt(r, 'part2')}</td><td>${pt(r, 'part3')}</td><td class="c"><b>${r.post.done ? r.post.score : '-'}</b></td><td class="c">${r.post.attempts === 2 ? r.post.score2 : '-'}</td><td class="c">${r.stars}</td><td>${esc(r.trophy || '-')}</td><td>${esc(r.post.self || '-')}</td><td>${esc(r.post.conveyor || '-')}</td><td class="c">${r.devices > 1 ? '⚠️ ' : ''}${r.devices}</td><td class="c np" style="white-space:nowrap">${r.pre.done ? `<button data-k="pre" data-s="${esc(r.sid)}">↺ Pre</button>` : ''}${r.post.done ? `<button data-k="post" data-s="${esc(r.sid)}">↺ Post</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="13">ยังไม่มีข้อมูลนักเรียน</td></tr>';
+    const tk = v => c(r => String(r.post.conveyor || '').startsWith(v + ':'));
+    const rv = k => c(r => String(r.post.conveyor || '').endsWith('ทบทวน: ตอนที่ ' + k));
+    $('tick').textContent = `🎫 ตั๋วออก ส่งแล้ว ${c(r => r.post.conveyor)}/${n} คน · แบบสุ่ม ${tk('แบบสุ่ม')} · แบบบล็อก ${tk('แบบบล็อก')} · จะทบทวน ตอนที่ 1: ${rv(1)} ตอนที่ 2: ${rv(2)} ตอนที่ 3: ${rv(3)} คน`;
+    $('body').innerHTML = list.map(r => `<tr><td style="white-space:nowrap"><b>${esc(r.sid)}</b></td><td class="c">${r.pre.done ? r.pre.score : '-'}</td><td>${pt(r, 'part1')}</td><td>${pt(r, 'part2')}</td><td>${pt(r, 'part3')}</td><td class="c"><b>${r.post.done ? r.post.score : '-'}</b></td><td class="c">${r.post.attempts === 2 ? r.post.score2 : '-'}</td><td class="c">${r.stars}</td><td>${esc(r.trophy || '-')}</td><td>${esc(r.post.self || '-')}</td><td>${esc(r.post.conveyor || '-')}</td><td class="c">${r.devices > 1 ? '⚠️ ' : ''}${r.devices}</td><td class="c np" style="white-space:nowrap">${r.pre.done ? `<button data-k="pre" data-s="${esc(r.sid)}">↺ Pre</button>` : ''}${r.post.done ? `<button data-k="post" data-s="${esc(r.sid)}">↺ Post</button>` : ''}${r.post.conveyor ? `<button data-k="exit" data-s="${esc(r.sid)}">↺ ตั๋ว</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="13">ยังไม่มีข้อมูลนักเรียน</td></tr>';
     $('demoNote').hidden = !demo;
   }
 
@@ -146,13 +149,13 @@
     if (demo) { $('tErr').textContent = 'ตัวอย่างนี้ลบคะแนนไม่ได้'; render(); return; }
     b.disabled = true; b.textContent = 'กำลังลบ...';
     const d = await call({ action: 'reset', sid: b.dataset.s, kind: b.dataset.k });
-    $('tErr').textContent = d.ok ? `${b.dataset.s} ทำ ${b.dataset.k === 'pre' ? 'Pre-test' : 'Post-test'} ใหม่ได้แล้ว ให้นักเรียนรีเฟรชหน้าเว็บ` : why(d.code);
+    $('tErr').textContent = d.ok ? `${b.dataset.s} ทำ ${{ pre: 'Pre-test', post: 'Post-test', exit: 'ตั๋วออก' }[b.dataset.k]} ใหม่ได้แล้ว ให้นักเรียนรีเฟรชหน้าเว็บ` : why(d.code);
     await load(false); render();
   });
   $('csv').onclick = () => {
     const q = v => { v = String(v ?? ''); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
     const list = rows.filter(r => !$('room').value || roomOf(r) === $('room').value);
-    const out = [['รหัส', 'Pre', 'Pre_m1', 'Pre_m2', 'ตอนที่1', 'ตอนที่2', 'ตอนที่3', 'Post1', 'Post_m1', 'Post_m2', 'Post2', 'ดาว', 'ถ้วย', 'ประเมินตนเอง', 'Pre_ข้อ5', 'ExitTicket']].concat(list.map(r => [r.sid, r.pre.done ? r.pre.score : '', r.pre.done ? +r.pre.m1 : '', r.pre.done ? +r.pre.m2 : '', +r.completed.part1, +r.completed.part2, +r.completed.part3, r.post.done ? r.post.score : '', r.post.done ? +r.post.m1 : '', r.post.done ? +r.post.m2 : '', r.post.attempts === 2 ? r.post.score2 : '', r.stars, r.trophy, r.post.self, r.pre.open, r.post.conveyor]));
+    const out = [['รหัส', 'Pre', 'Pre_m1', 'Pre_m2', 'ตอนที่1', 'ตอนที่2', 'ตอนที่3', 'Post1', 'Post_m1', 'Post_m2', 'Post2', 'ดาว', 'ถ้วย', 'ประเมินตนเอง', 'Pre_ข้อ5', 'ตั๋วออก_แบบ', 'ตั๋วออก_ทบทวน', 'ตั๋วออก_คำตอบ']].concat(list.map(r => [r.sid, r.pre.done ? r.pre.score : '', r.pre.done ? +r.pre.m1 : '', r.pre.done ? +r.pre.m2 : '', +r.completed.part1, +r.completed.part2, +r.completed.part3, r.post.done ? r.post.score : '', r.post.done ? +r.post.m1 : '', r.post.done ? +r.post.m2 : '', r.post.attempts === 2 ? r.post.score2 : '', r.stars, r.trophy, r.post.self, r.pre.open, (/^(แบบสุ่ม|แบบบล็อก):/.exec(r.post.conveyor) || ['', ''])[1], (/ทบทวน: (ตอนที่ [123])$/.exec(r.post.conveyor) || ['', ''])[1], r.post.conveyor]));
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + out.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' })); a.download = 'คะแนนโคพอลิเมอร์.csv'; a.click();
   };
   $('enter').onclick = () => { pw = $('pw').value; load(true); }; $('pw').onkeydown = e => { if (e.key === 'Enter') $('enter').click(); };
@@ -163,7 +166,7 @@
   $('demo').onclick = () => {
     demo = true;
     rows = Array.from({ length: 36 }, (_, i) => { const pre = [1, 2, 0, 2, 1, 3][i % 6], post = Math.min(4, pre + [2, 1, 3, 2, 2, 1][(i * 5) % 6]), d = i < 30, st = d ? 9 + (i * 7) % 11 : 6;
-      return { sid: `601-${String(i + 1).padStart(2, '0')}-G${i % 6 + 1}`, pre: { done: true, score: pre, m1: pre < 2, m2: pre < 3, open: '' }, post: { done: d, attempts: d ? 1 : 0, score: d ? post : 0, score2: null, m1: post < 2, m2: post < 4, conveyor: d ? 'แบบสุ่ม เพราะสมบัติสม่ำเสมอทั้งเส้น' : '', self: d ? 'ระดับ 3 (ดี)' : '' }, parts: {}, completed: { part1: i < 35, part2: i < 34, part3: i < 32 }, stars: st, trophy: !d ? '' : st >= 17 ? 'ถ้วยทอง' : st >= 12 ? 'ถ้วยเงิน' : 'ถ้วยทองแดง', devices: 1 }; });
+      return { sid: `601-${String(i + 1).padStart(2, '0')}-G${i % 6 + 1}`, pre: { done: true, score: pre, m1: pre < 2, m2: pre < 3, open: '' }, post: { done: d, attempts: d ? 1 : 0, score: d ? post : 0, score2: null, m1: post < 2, m2: post < 4, conveyor: d ? (i % 5 ? 'แบบบล็อก: ' : 'แบบสุ่ม: ') + '(คำตอบสมมติ)' : '', self: d ? 'ระดับ 3 (ดี)' : '' }, parts: {}, completed: { part1: i < 35, part2: i < 34, part3: i < 32 }, stars: st, trophy: !d ? '' : st >= 17 ? 'ถ้วยทอง' : st >= 12 ? 'ถ้วยเงิน' : 'ถ้วยทองแดง', devices: 1 }; });
     open(); render();
   };
   if (pw) load(true); else if (!ready()) $('lockErr').textContent = why('NO_API');

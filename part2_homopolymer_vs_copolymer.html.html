@@ -161,7 +161,7 @@
           </div>
 
           <p class="text-sm sm:text-base text-slate-700 font-medium">
-            คาดคะเนผลเมื่อนำแบบจำลองทั้ง 4 แบบไป <strong>(1) ถ่วงตุ้มน้ำหนัก 100 g</strong> และ <strong>(2) หย่อนลงบีกเกอร์น้ำขนาด 600 mL</strong>:
+            คาดคะเนผลเมื่อนำแบบจำลองทั้ง 4 แบบไป <strong>(1) ถ่วงตุ้มน้ำหนัก 100 g</strong> และ <strong>(2) หย่อนลงบีกเกอร์น้ำขนาด 150 mL</strong>:
           </p>
 
           <!-- 4 Models Prediction Grid -->
@@ -230,7 +230,7 @@
 
           <div class="bg-teal-50 border-l-4 border-teal-500 rounded-r-xl px-4 py-3 text-slate-800 text-sm sm:text-base font-medium flex items-center gap-2.5">
             <span class="text-xl shrink-0">💡</span>
-            <span id="narration-text">เลือกทดสอบการถ่วงตุ้มน้ำหนัก 100 g และหย่อนลงบีกเกอร์น้ำขนาด 600 mL ด้านขวา (คลิกหรือลากที่สายแบบจำลองเพื่อขยับดูการสั่นไหวได้)</span>
+            <span id="narration-text">เลือกทดสอบการถ่วงตุ้มน้ำหนัก 100 g และหย่อนลงบีกเกอร์น้ำขนาด 150 mL ด้านขวา (คลิกหรือลากที่สายแบบจำลองเพื่อขยับดูการสั่นไหวได้)</span>
           </div>
         </div>
 
@@ -250,7 +250,7 @@
                 📏 1. ถ่วงตุ้มน้ำหนัก 100 g
               </button>
               <button id="tab-mode-water" onclick="switchTestMode('water')" class="p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-heading font-bold text-xs sm:text-sm transition text-center cursor-pointer">
-                💧 2. บีกเกอร์น้ำ 600 mL
+                💧 2. บีกเกอร์น้ำ 150 mL
               </button>
             </div>
 
@@ -296,7 +296,7 @@
             <!-- Controls for Mode 2: Water Beaker -->
             <div id="controls-water" class="space-y-3 pt-2 border-t border-slate-100 hidden">
               <button onclick="dropIntoWater()" class="w-full py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-heading font-semibold text-base transition shadow-sm cursor-pointer">
-                💧 หย่อนแบบจำลองลงบีกเกอร์ 600 mL
+                💧 หย่อนแบบจำลองลงบีกเกอร์ 150 mL
               </button>
               <button onclick="liftFromWater()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer">
                 ⬆ นำขึ้นจากน้ำ (รีเซ็ต)
@@ -984,7 +984,7 @@
           },
           {
             id: 'c',
-            text: 'แบบที่ 4 ขาดหลุดแยกเป็น 2 ชิ้นเมื่อหย่อนลงบีกเกอร์น้ำขนาด 600 mL',
+            text: 'แบบที่ 4 ขาดหลุดแยกเป็น 2 ชิ้นเมื่อหย่อนลงบีกเกอร์น้ำขนาด 150 mL',
             correct: false,
             hint: 'ระวังอย่าสับสนกับพอลิเมอร์ผสม (ตอนที่ 1)! โคพอลิเมอร์แบบบล็อกยังคงต่อเชื่อมกันเป็นสายเดียวด้วยพันธะโควาเลนต์ ไม่ได้ขาดหลุดออกจากกัน'
           }
@@ -1279,7 +1279,7 @@
 
       document.getElementById('stage-title').innerHTML = isStretch
         ? '<span class="w-7 h-7 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center text-sm">📏</span><span>ฉากจำลองการทดลอง: ถ่วงตุ้มน้ำหนัก 100 g และอ่านค่าไม้เมตร</span>'
-        : '<span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-sm">💧</span><span>ฉากจำลองการทดลอง: หย่อนลงบีกเกอร์น้ำขนาด 600 mL</span>';
+        : '<span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-sm">💧</span><span>ฉากจำลองการทดลอง: หย่อนลงบีกเกอร์น้ำขนาด 150 mL</span>';
 
       updateReadoutAndNarration();
       renderLabSVG();
@@ -1371,9 +1371,9 @@
         }
       } else {
         if (state.waterTarget === 0 && state.waterProgress < 0.1) {
-          nar.textContent = `${m.badge} (${m.name}): กดปุ่ม "หย่อนแบบจำลองลงบีกเกอร์ 600 mL" เพื่อสังเกตลักษณะการจม–ลอยในน้ำ`;
+          nar.textContent = `${m.badge} (${m.name}): กดปุ่ม "หย่อนแบบจำลองลงบีกเกอร์ 150 mL" เพื่อสังเกตลักษณะการจม–ลอยในน้ำ`;
         } else if (state.waterProgress < 0.75) {
-          nar.textContent = `กำลังหย่อน ${m.badge} ลงในบีกเกอร์น้ำขนาด 600 mL... สังเกตพฤติกรรมของส่วนลวดเสียบและส่วนยางวง`;
+          nar.textContent = `กำลังหย่อน ${m.badge} ลงในบีกเกอร์น้ำขนาด 150 mL... สังเกตพฤติกรรมของส่วนลวดเสียบและส่วนยางวง`;
         } else {
           nar.textContent = `บันทึกผลในน้ำของ ${m.badge} แล้ว! สังเกตเห็น: ${m.waterNote} (คลิกหรือลากในน้ำเพื่อขยับสายแบบจำลองได้)`;
         }
@@ -1740,7 +1740,7 @@
         <text x="${bRight - 34}" y="276" text-anchor="end" font-size="11" font-weight="700" fill="#475569">200 mL</text>
         <line x1="${bRight - 22}" y1="320" x2="${bRight - 6}" y2="320" stroke="#64748B" stroke-width="2"/>
         <text x="${bRight - 28}" y="324" text-anchor="end" font-size="11" font-weight="700" fill="#475569">100 mL</text>
-        <text x="${bLeft + 14}" y="136" font-size="12.5" font-weight="700" fill="#0369A1">บีกเกอร์น้ำ 600 mL</text>
+        <text x="${bLeft + 14}" y="136" font-size="12.5" font-weight="700" fill="#0369A1">บีกเกอร์น้ำ 150 mL</text>
         ${chainSVG}
         ${resultBadge}
       `;
