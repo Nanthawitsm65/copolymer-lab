@@ -271,7 +271,7 @@
           <div id="hx-st-post" class="hx-st" data-g="linear-gradient(180deg,#FBCFE8 0%,#F9A8D4 45%,#F472B6 100%)" data-s="#BE123C">
             <div class="hx-node" style="border-color:#E11D48;color:#E11D48">POST</div>
             <div class="hx-tile" style="background:linear-gradient(135deg,#F472B6,#E11D48)"><span class="wm">🏆</span><span class="ic">🏆</span></div>
-            <div class="hx-mid"><span class="hx-tag" style="background:#FDF2F8;color:#E11D48;border:1px solid #E11D4833">ด่านสุดท้าย</span><h4 class="font-heading">แบบทดสอบหลังเรียน</h4><p>ทำภายในคืนวันที่เรียน ตรวจสอบความเข้าใจหลังจบกิจกรรม และประเมินการอธิบายของตนเอง</p></div>
+            <div class="hx-mid"><span class="hx-tag" style="background:#FDF2F8;color:#E11D48;border:1px solid #E11D4833">ด่านสุดท้าย</span><h4 class="font-heading">แบบทดสอบหลังเรียน</h4><p>ทำภายในคืนวันที่เรียน ตรวจสอบความเข้าใจหลังจบกิจกรรม</p></div>
             <div class="hx-act"><div class="hx-meta"><span>4 ข้อ</span><span id="hx-status-post">พร้อมใช้งาน</span></div>
               <div class="hx-stars" id="hx-stars-post">ส่งได้ 1 ครั้ง</div>
               <button id="hx-btn-post" onclick="switchView('posttest')" class="btn-3d">ทำ Post-test →</button></div>
@@ -317,7 +317,7 @@
         <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-4 text-white flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-xl font-bold">✅ แบบทดสอบหลังเรียนรายบุคคล</h2>
-            <p class="text-xs sm:text-sm text-emerald-100">วัดความก้าวหน้าเทียบกับก่อนเรียน + ประเมินตนเองการอธิบาย</p>
+            <p class="text-xs sm:text-sm text-emerald-100">4 ข้อ วัดความก้าวหน้าเทียบกับก่อนเรียน</p>
           </div>
           <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-heading font-bold">ภายในคืนวันที่เรียน</span>
         </div>
@@ -362,7 +362,7 @@
       completed: { part1: false, part2: false, part3: false },
       parts: { part1: null, part2: null, part3: null },
       pre: { done: false, score: 0, m1Wrong: false, m2Wrong: false, openAns: '' },
-      post: { done: false, score: 0, m1Wrong: false, m2Wrong: false, conveyorAns: '', cerSelf: '' }
+      post: { done: false, score: 0, m1Wrong: false, m2Wrong: false, conveyorAns: '' }
     };
 
     // ==================== UI SOUND (เสียงคลิกทุกหน้า) ====================
@@ -800,7 +800,7 @@
       if (!st || st.sid !== App.studentId) return;
       const before = `${App.pre.done}|${App.post.attempts || 0}`, ticket = App.post.conveyorAns || '';
       App.pre = Object.assign({}, App.pre, { done: st.pre.done, score: st.pre.score });
-      App.post = Object.assign({}, App.post, { done: st.post.done, attempts: st.post.attempts, score: st.post.score, score2: st.post.score2, wrong: st.post.wrong, conveyorAns: st.post.conveyor, cerSelf: st.post.self, retry: Boolean(App.post.retry) && st.post.attempts === 1 });
+      App.post = Object.assign({}, App.post, { done: st.post.done, attempts: st.post.attempts, score: st.post.score, score2: st.post.score2, wrong: st.post.wrong, conveyorAns: st.post.conveyor, retry: Boolean(App.post.retry) && st.post.attempts === 1 });
       const waiting = Online.queue().filter(x => x.sid === st.sid).map(x => x.part);
       ['part1', 'part2', 'part3'].forEach(k => {
         if (st.completed[k]) App.completed[k] = true;
@@ -861,7 +861,6 @@
         postWrong: App.post.wrong || [],
         postM1: App.post.m1Wrong,
         postM2: App.post.m2Wrong,
-        cerSelf: App.post.cerSelf || '-',
         conveyorAns: App.post.conveyorAns || '-'
       };
       const idx = list.findIndex(r => r.studentId === App.studentId);
@@ -917,14 +916,14 @@
       App.studentId = code;
       if (!rec) {
         App.pre = { done: false, score: 0, m1Wrong: false, m2Wrong: false, openAns: '' };
-        App.post = { done: false, score: 0, m1Wrong: false, m2Wrong: false, conveyorAns: '', cerSelf: '' };
+        App.post = { done: false, score: 0, m1Wrong: false, m2Wrong: false, conveyorAns: '' };
         App.completed = { part1: false, part2: false, part3: false };
         App.parts = { part1: null, part2: null, part3: null };
         return;
       }
       App.group = rec.group || App.group;
       App.pre = { done: Boolean(rec.preDone), score: rec.preScore || 0, m1Wrong: Boolean(rec.preM1), m2Wrong: Boolean(rec.preM2), openAns: '' };
-      App.post = { done: Boolean(rec.postDone), score: rec.postScore || 0, m1Wrong: Boolean(rec.postM1), m2Wrong: Boolean(rec.postM2), conveyorAns: rec.conveyorAns === '-' ? '' : (rec.conveyorAns || ''), cerSelf: rec.cerSelf === '-' ? '' : (rec.cerSelf || ''), attempts: rec.postDone ? (rec.postAttempts || 1) : 0, score2: rec.postAttempts === 2 ? (rec.postScore2 || 0) : null, wrong: rec.postWrong || [], retry: false };
+      App.post = { done: Boolean(rec.postDone), score: rec.postScore || 0, m1Wrong: Boolean(rec.postM1), m2Wrong: Boolean(rec.postM2), conveyorAns: rec.conveyorAns === '-' ? '' : (rec.conveyorAns || ''), attempts: rec.postDone ? (rec.postAttempts || 1) : 0, score2: rec.postAttempts === 2 ? (rec.postScore2 || 0) : null, wrong: rec.postWrong || [], retry: false };
       App.completed = { part1: Boolean(rec.p1Done), part2: Boolean(rec.p2Done), part3: Boolean(rec.p3Done) };
       App.parts = Object.assign({ part1: null, part2: null, part3: null }, rec.parts || {});
     }
@@ -1240,7 +1239,7 @@
           <div class="rounded-2xl p-6 text-center space-y-4" style="background:#F0FDFA;border:2px solid #5EEAD4">
             <div class="text-4xl">🎫</div>
             <h3 class="font-heading font-bold text-2xl" style="color:#134E4A">✅ ส่งตั๋วออกแล้ว</h3>
-            ${answerCardHTML(false)}
+            ${answerCardHTML()}
             <p class="text-base text-slate-700">คว่ำหน้าจอแล้วรอฟังครู คืนนี้ทบทวน<strong>${(/\| ทบทวน: (ตอนที่ [123])$/.exec(sent) || ['', 'ตอนที่ยังไม่ชัด'])[1]}</strong> แล้วทำ <strong>Post-test ภายในคืนนี้</strong></p>
             <button onclick="switchView('home')" class="btn-gold" style="max-width:320px;margin:0 auto">🏠 กลับหน้าหลัก</button>
           </div>`;
@@ -1285,20 +1284,12 @@
       celebrate(500);
     }
 
-    // ประเมินตนเอง: ประโยคสั้นที่ขึ้นต้นด้วย "ฉัน" (ค่าที่ส่งยังเป็นระดับ 4–1 เหมือนเดิม)
-    const SELF_LEVELS = [
-      ['ระดับ 4 (ดีมาก)', 'ดีมาก', 'ฉันอธิบายเหตุผลได้ และบอกได้ว่า<b>ถ้าใช้อีกแบบจะเกิดปัญหาอะไร</b>', ['#065F46', '#D1FAE5']],
-      ['ระดับ 3 (ดี)', 'ดี', 'ฉัน<b>อธิบายเหตุผลจากสายโซ่ได้</b> แต่ยังบอกไม่ได้ว่าถ้าใช้อีกแบบจะเป็นอย่างไร', ['#075985', '#E0F2FE']],
-      ['ระดับ 2 (พอใช้)', 'พอใช้', 'ฉัน<b>เลือกแบบได้ถูก</b> แต่ยังอธิบายเหตุผลไม่ครบ', ['#92400E', '#FEF3C7']],
-      ['ระดับ 1 (ต้องพัฒนา)', 'ขอทบทวน', 'ฉัน<b>ยังเลือกไม่ถูก</b>ว่าควรใช้แบบใด', ['#9F1239', '#FFE4E6']]
-    ];
     const PART_NAMES = { 'ตอนที่ 1': 'พอลิเมอร์ผสม vs. โคพอลิเมอร์', 'ตอนที่ 2': 'โฮโมพอลิเมอร์ vs. โคพอลิเมอร์', 'ตอนที่ 3': 'ศูนย์ทดสอบวัสดุพอลิเมอร์' };
     const escHTML = v => String(v || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     // แยกคำตอบเป็นหัวข้อ ให้อ่านง่าย
-    function answerCardHTML(withSelf) {
+    function answerCardHTML() {
       const raw = (App.post.conveyorAns || '').trim(), m = /^(แบบสุ่ม|แบบบล็อก): ([\s\S]*?)(?: \| ทบทวน: (ตอนที่ [123]))?$/.exec(raw);
       const rows = !raw ? [['🎫 ตั๋วออก', 'ยังไม่ได้ส่ง']] : m ? [['🎫 แบบที่เลือก', `<b>${m[1]}</b>`], ['💬 เหตุผล', escHTML(m[2])]].concat(m[3] ? [['🔁 จะทบทวน', `<b>${m[3]}</b> <span class="whitespace-nowrap">${PART_NAMES[m[3]]}</span>`]] : []) : [['🎫 ตั๋วออก', escHTML(raw)]];
-      if (withSelf) { const s = SELF_LEVELS.find(l => l[0] === App.post.cerSelf); rows.push(['🪞 ประเมินตนเอง', s ? `<span class="font-heading font-bold text-sm rounded-lg px-2 py-0.5" style="color:${s[3][0]};background:${s[3][1]}">${s[1]}</span> <span>${s[2]}</span>` : 'ไม่ได้เลือก']); }
       return `<div class="text-left max-w-2xl mx-auto bg-white rounded-2xl border-2 border-slate-200 overflow-hidden">` + rows.map(([a, b], i) => `<div class="flex flex-col sm:flex-row gap-0.5 sm:gap-3 px-4 py-2.5 ${i ? 'border-t border-slate-200' : ''}"><div class="text-sm font-bold text-slate-500" style="flex:none;width:130px">${a}</div><div class="text-base text-slate-900 leading-relaxed" style="overflow-wrap:anywhere;min-width:0">${b}</div></div>`).join('') + '</div>';
     }
 
@@ -1317,7 +1308,7 @@
               <div class="bg-white p-3 rounded-2xl border border-sky-200"><p class="text-xs text-sky-700 font-bold">พัฒนาการ</p><p class="text-2xl font-heading font-bold text-sky-600">${App.pre.done ? (diff >= 0 ? '+' + diff : diff) : '-'}</p></div>
             </div>
             ${buildPostReviewHTML()}
-            <div class="space-y-2"><p class="text-left max-w-2xl mx-auto font-heading font-bold text-base text-slate-900">📋 คำตอบของคุณ</p>${answerCardHTML(true)}</div>
+            <div class="space-y-2"><p class="text-left max-w-2xl mx-auto font-heading font-bold text-base text-slate-900">🎫 คำตอบในตั๋วออกของคุณ</p>${answerCardHTML()}</div>
             ${buildTrophyHTML()}
             <div class="flex flex-wrap justify-center gap-3 pt-2 no-print">
               <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-sky-600 text-white font-heading font-bold text-sm cursor-pointer">🖨️ พิมพ์ใบสรุปผล PDF</button>
@@ -1332,18 +1323,6 @@
           <span class="text-2xl shrink-0">📝</span>
           <p class="text-sm sm:text-base leading-relaxed"><strong>ทำได้ครั้งเดียว</strong> ทบทวนให้พร้อมก่อน แล้วทำคนเดียว ไม่มีผลต่อดาวและถ้วย ตรวจให้ครบทุกข้อก่อนส่ง</p>
         </div>` + buildQuizCardsHTML('post', 'emerald') + `
-        <div class="rounded-2xl border-2 border-emerald-200 p-4 sm:p-5 space-y-4 bg-emerald-50/40">
-          <span class="inline-block px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-heading font-bold">ประเมินตนเอง</span>
-          <div>
-            <p class="text-base sm:text-lg font-heading font-bold text-slate-900">ตอนนี้ข้อใดตรงกับฉันที่สุด</p>
-            <p class="text-sm text-slate-600 mb-3">นึกถึงตอนที่กลุ่มเลือกวัสดุให้ลูกค้า แล้วเลือก 1 ข้อ ไม่มีผลต่อคะแนน</p>
-            <div class="space-y-2">
-              ${SELF_LEVELS.map(([v, tag, txt, c]) => `
-                <label class="flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-white border-2 border-slate-200 cursor-pointer"><input type="radio" name="post-cer" value="${v}" style="width:20px;height:20px;flex:none;accent-color:#059669"/><span class="font-heading font-bold text-xs sm:text-sm text-center rounded-lg py-1" style="flex:none;width:92px;color:${c[0]};background:${c[1]}">${tag}</span><span class="text-sm sm:text-base text-slate-900 leading-snug">${txt}</span></label>
-              `).join('')}
-            </div>
-          </div>
-        </div>
         <p id="post-missing" class="hidden rounded-xl border-2 border-rose-300 bg-rose-50 text-rose-800 font-bold text-sm sm:text-base px-4 py-3"></p>
         <button id="post-submit" onclick="submitPosttest()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold text-base cursor-pointer">ส่งคำตอบหลังเรียน & บันทึกผล →</button>
       `;
@@ -1351,10 +1330,8 @@
 
     async function submitPosttest() {
       if (App.post.done || !checkAllAnswered('post', QUIZ_ITEMS)) return;
-      const selfEl = document.querySelector('input[name="post-cer"]:checked');
       const st = await sendTest('post', {
-        answers: readAnswers('post', QUIZ_ITEMS),
-        self: selfEl ? selfEl.value : 'ไม่ได้ระบุ'
+        answers: readAnswers('post', QUIZ_ITEMS)
       });
       if (!st) return;
       applyServerState(st);
