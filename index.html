@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <!-- ไฟล์หน้าหลัก index.html สำหรับวางรวมโฟลเดอร์กับไฟล์ตอนที่ 1, 2, 3 -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ชุดกิจกรรมการทดลองเสมือนจริง เรื่อง โคพอลิเมอร์ | เคมี ม.6</title>
+
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=Sarabun:wght@400;500;600;700&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- ลิงก์ระบบรับผล (Google Apps Script) -->
+  <script src="config.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ['Prompt', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #F4F8FC;
+      color: #1E293B;
+      margin: 0;
+      padding: 0;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+    .lab-card {
+      background: #FFFFFF;
+      border: 2px solid #E2E8F0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    /* Iframe เต็มความกว้างและความสูง หักความสูง Navbar 60px */
+    #lesson-iframe {
+      width: 100%;
+      height: calc(100vh - 60px);
+      border: none;
+      display: block;
+      background-color: #F4F8FC;
+    }
+    /* ซ่อน Scrollbar ของ Navbar บนจอมือถือ */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* ==================== HOME (ออกแบบใหม่) ==================== */
+    .hx-hero{position:relative;overflow:hidden;border-radius:30px;padding:40px 44px;color:#fff;background:linear-gradient(120deg,#4F46E5 0%,#2563EB 48%,#0891B2 100%);display:grid;grid-template-columns:1.2fr .9fr;gap:32px;align-items:center}
+    .hx-hero:before{content:"";position:absolute;width:520px;height:520px;right:-140px;top:-220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%)}
+    .hx-hero:after{content:"";position:absolute;width:380px;height:380px;left:-120px;bottom:-200px;border-radius:50%;background:radial-gradient(circle,rgba(253,224,71,.18),transparent 65%)}
+    .hx-deco{position:absolute;left:46%;top:18px;opacity:.18;pointer-events:none}
+    .hx-music{display:inline-flex;align-items:center;gap:8px;margin-left:8px;padding:4px 6px 4px 14px;border-radius:999px;background:#FDE047;color:#0B1220;font-size:14px;font-weight:700;box-shadow:0 4px 0 #B45309;vertical-align:middle}
+    .hx-music select{background:#fff;color:#0B1220;border:0;border-radius:999px;padding:5px 10px;font-weight:700;font-size:14px;cursor:pointer}
+    .hx-music select:focus-visible{outline:3px solid #4F46E5}
+    .hx-music-hint{display:block;font-size:12.5px;color:#FEF9C3;margin-top:8px}
+    @media (max-width:1100px){.hx-music{margin:10px 0 0}}
+    .hx-pill{display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);font-size:13px;font-weight:700}
+    .hx-lead{font-family:'Prompt',sans-serif;font-size:24px;font-weight:700;margin-top:18px}
+    .hx-title{font-family:'Prompt',sans-serif;font-size:60px;line-height:1.1;margin:2px 0 6px;font-weight:700;letter-spacing:-.5px}
+    .hx-title em{font-style:normal;background:linear-gradient(90deg,#FDE047,#FBBF24);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .hx-sub{font-family:'Prompt',sans-serif;font-size:20px;font-weight:600;opacity:.95;margin:0}
+    .hx-hook{margin-top:22px;padding-left:18px;border-left:5px solid #FDE047}
+    .hx-hook .q{font-family:'Prompt',sans-serif;font-size:26px;font-weight:700;line-height:1.35}.hx-hook .q em{font-style:normal;color:#FDE047}
+    .hx-hook .a{font-size:17px;line-height:1.65;opacity:.93;margin-top:8px}
+    .hx-chips{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}.hx-chips span{background:rgba(15,23,42,.24);padding:9px 15px;border-radius:14px;font-size:14.5px;font-weight:700}
+    .hx-id{position:relative;z-index:2;background:#fff;color:#0F172A;border-radius:26px;padding:26px;box-shadow:0 24px 50px rgba(15,23,42,.3)}
+    .hx-badge{display:inline-flex;gap:8px;background:linear-gradient(90deg,#F97316,#EC4899);color:#fff;font-weight:800;font-size:13px;padding:5px 12px;border-radius:999px;font-family:'Prompt',sans-serif}
+    .hx-id h3{font-size:24px;margin:12px 0 4px;line-height:1.3}
+    .hx-in{width:100%;margin-top:4px;border:2px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:15px;color:#0F172A;background:#fff;font-family:inherit;outline:none}
+    .hx-in:focus{border-color:#6366F1}
+    .hx-ex{margin:14px 0;border:2px dashed #C7D2FE;background:#EEF2FF;border-radius:14px;padding:11px 13px;font-size:13px;color:#1E1B4B}
+    .hx-code{font-family:ui-monospace,Consolas,monospace;font-size:15px;font-weight:800;background:#fff;border:1px solid #A5B4FC;border-radius:8px;padding:1px 8px;color:#3730A3}
+    .btn-gold{display:block;width:100%;border:0;border-radius:16px;padding:14px;font-size:18px;font-weight:800;color:#0B1220;font-family:'Prompt',sans-serif;cursor:pointer;
+      background:linear-gradient(180deg,#FDE047 0%,#FBBF24 55%,#F59E0B 100%);box-shadow:0 6px 0 #B45309,0 10px 18px rgba(180,83,9,.25),inset 0 2px 0 rgba(255,255,255,.6);transition:transform .08s,box-shadow .08s}
+    .btn-gold:active,.btn-3d:active{transform:translateY(4px);box-shadow:0 2px 0 #B45309,0 3px 6px rgba(15,23,42,.15),inset 0 2px 0 rgba(255,255,255,.6)}
+    .btn-3d{display:block;width:100%;border:0;border-radius:16px;padding:13px;font-size:17px;font-weight:800;color:#0B1220;font-family:'Prompt',sans-serif;cursor:pointer;transition:transform .08s,box-shadow .08s}
+    .hx-sec{margin-top:34px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+    .hx-sec h2{margin:0;font-size:28px;font-weight:700}.hx-sec p{margin:4px 0 0;color:#64748B;font-size:15px}
+    .hx-prog{display:flex;align-items:center;gap:12px;font-weight:800;color:#92400E;font-family:'Prompt',sans-serif}
+    .hx-bar{width:260px;height:12px;background:#E2E8F0;border-radius:99px;overflow:hidden}.hx-bar i{display:block;height:100%;background:linear-gradient(90deg,#FBBF24,#F59E0B);transition:width .4s}
+    .hx-track{position:relative;margin-top:18px;padding-left:74px}
+    .hx-track:before{content:"";position:absolute;left:30px;top:30px;bottom:30px;width:6px;border-radius:9px;background:repeating-linear-gradient(180deg,#CBD5E1 0 12px,transparent 12px 20px)}
+    .hx-st{position:relative;display:grid;grid-template-columns:170px 1fr 260px;background:#fff;border-radius:24px;border:1px solid #E5E9F2;box-shadow:0 8px 20px rgba(15,23,42,.06);margin-bottom:16px}
+    .hx-node{position:absolute;left:-74px;top:50%;transform:translateY(-50%);width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;background:#fff;border:4px solid #E2E8F0;color:#64748B;box-shadow:0 4px 10px rgba(15,23,42,.1);font-family:'Prompt',sans-serif}
+    .hx-st.now{box-shadow:0 0 0 3px #FCD34D,0 12px 24px rgba(180,83,9,.12)}
+    .hx-st.now .hx-node{border-color:#FBBF24!important;background:linear-gradient(180deg,#FEF08A,#FBBF24);color:#78350F!important;box-shadow:0 0 0 8px rgba(251,191,36,.25)}
+    .hx-st.done .hx-node{background:#DCFCE7;border-color:#22C55E!important;color:#15803D!important}
+    .hx-tile{position:relative;overflow:hidden;border-radius:23px 0 0 23px;display:grid;place-items:center;min-height:150px}
+    .hx-tile .wm{position:absolute;right:-18px;bottom:-30px;font-size:120px;opacity:.22;transform:rotate(-12deg)}
+    .hx-tile .ic{position:relative;width:74px;height:74px;border-radius:22px;background:rgba(255,255,255,.95);display:grid;place-items:center;font-size:40px;box-shadow:0 8px 16px rgba(15,23,42,.2)}
+    .hx-mid{padding:18px 22px}.hx-tag{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:6px;font-family:'Prompt',sans-serif}
+    .hx-mid h4{margin:0 0 6px;font-size:20px}.hx-mid p{margin:0;font-size:15px;color:#475569;line-height:1.6}
+    .hx-act{padding:18px 20px;display:flex;flex-direction:column;justify-content:center;gap:10px;border-left:1px dashed #E2E8F0}
+    .hx-meta{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#475569}
+    .hx-stars{font-size:15px;font-weight:800;color:#92400E;font-family:'Prompt',sans-serif}
+    .hx-teach{margin-top:14px;display:flex;align-items:center;gap:18px;background:linear-gradient(120deg,#1E293B,#020617);color:#fff;border-radius:22px;padding:18px 22px}
+    .hx-teach .ic{width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.95);display:grid;place-items:center;font-size:30px;flex:0 0 auto}
+    @media (max-width:1023px){.hx-hero{grid-template-columns:1fr;padding:28px 22px}.hx-title{font-size:44px}.hx-deco{display:none}}
+    @media (max-width:767px){.hx-track{padding-left:0}.hx-track:before,.hx-node{display:none}.hx-st{grid-template-columns:1fr}.hx-tile{border-radius:23px 23px 0 0;min-height:110px}.hx-act{border-left:0;border-top:1px dashed #E2E8F0}.hx-teach{flex-wrap:wrap}.hx-teach .btn-3d{width:100%!important}.hx-hook .q{font-size:21px}.hx-hook .a br{display:none}}
+    /* ถ้วยรางวัล */
+    .hx-trophy{border-radius:28px;padding:30px;color:#0F172A;text-align:center;position:relative;overflow:hidden}
+    .hx-trophy .cup{font-size:96px;line-height:1;filter:drop-shadow(0 10px 14px rgba(15,23,42,.25));animation:hxPop .7s cubic-bezier(.2,1.6,.4,1)}
+    @keyframes hxPop{0%{transform:scale(.2) rotate(-20deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+    .hx-conf{position:absolute;top:-10px;width:10px;height:16px;border-radius:3px;animation:hxFall 2.8s linear forwards;opacity:.9;z-index:0;pointer-events:none}
+    .hx-trophy>*:not(.hx-conf){position:relative;z-index:1}
+    @keyframes hxFall{to{transform:translateY(520px) rotate(540deg);opacity:0}}
+    @media print {
+      body { background: #FFFFFF !important; }
+      .no-print { display: none !important; }
+      .lab-card { box-shadow: none !important; border: 1px solid #94A3B8 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP NAVBAR (ความสูงคงที่ 60px) ==================== -->
+  <header class="sticky top-0 z-40 h-[60px] bg-white/95 backdrop-blur border-b-2 border-sky-100 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto h-full px-3 sm:px-4 flex items-center justify-between gap-2">
+
+      <!-- Brand -->
+      <div onclick="switchView('home')" class="flex items-center gap-2 cursor-pointer shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white flex items-center justify-center shadow-sm font-heading font-bold text-base">
+          ⬡
+        </div>
+        <div class="hidden lg:block leading-tight">
+          <p class="font-heading font-bold text-sm text-slate-900">ชุดกิจกรรม โคพอลิเมอร์</p>
+          <p class="text-[11px] text-slate-500">เคมี ม.6 · POE</p>
+        </div>
+      </div>
+
+      <!-- Main Navigation Tabs -->
+      <nav aria-label="แถบเมนูหลัก" class="flex items-center gap-1 overflow-x-auto no-scrollbar text-xs sm:text-sm font-heading font-semibold">
+        <button id="nav-home" onclick="switchView('home')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer">🏠 หน้าหลัก</button>
+        <button id="nav-pretest" onclick="switchView('pretest')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer">📝 Pre-test</button>
+        <button id="nav-part1" onclick="switchView('part1')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer">1️⃣ ตอนที่ 1</button>
+        <button id="nav-part2" onclick="switchView('part2')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer">2️⃣ ตอนที่ 2</button>
+        <button id="nav-part3" onclick="switchView('part3')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer">3️⃣ ตอนที่ 3</button>
+        <button id="nav-posttest" onclick="switchView('posttest')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer">✅ Post-test</button>
+        <button id="nav-teacher" onclick="window.open('teacher.html', '_blank', 'noopener')" class="px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer">💻 หน้าครู</button>
+      </nav>
+
+      <!-- Student Pill & Glossary -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="hdr-stars" class="px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs sm:text-sm font-heading font-bold whitespace-nowrap" title="ดาวสะสม">⭐ 0/20</span>
+        <span id="hdr-student-pill" class="hidden xl:inline-block px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-heading font-bold text-slate-700">
+          👤 ยังไม่ระบุรหัส
+        </span>
+        <span id="hdr-sync" class="hidden text-base shrink-0"></span>
+        <button id="hdr-sfx" onclick="UISound.set(!UISound.on)" class="w-9 h-9 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-300 text-base cursor-pointer shrink-0">🔊</button>
+        <button onclick="openGlossary()" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-heading font-semibold cursor-pointer whitespace-nowrap" title="คำย่อควรรู้">
+          📖 <span class="hidden sm:inline">คำย่อ</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== IFRAME VIEWPORT (ตอนที่ 1, 2, 3 ต้นฉบับ 100%) ==================== -->
+  <section id="view-iframe" class="hidden w-full">
+    <iframe id="lesson-iframe" src="about:blank" title="สื่อการเรียนรู้เชิงโต้ตอบ ชุดกิจกรรมการทดลองเสมือนจริง เรื่อง โคพอลิเมอร์" allow="autoplay"></iframe>
+  </section>
+
+  <!-- ==================== MAIN CONTENT (HOME / PRE / POST / TEACHER) ==================== -->
+  <main id="main-container" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 space-y-6">
+
+    <!-- ==================== VIEW 0: HOME / LANDING ==================== -->
+    <section id="view-home" class="space-y-6">
+      <div class="hx-hero">
+        <svg class="hx-deco" width="420" height="120" viewBox="0 0 420 120" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3">
+          <polygon points="40,10 70,27 70,61 40,78 10,61 10,27"/><polygon points="130,40 160,57 160,91 130,108 100,91 100,57"/><path d="M70,27 L100,57"/><path d="M160,57 L200,40 L240,60 L280,40 L320,60 L360,40"/></g>
+          <g fill="#fff"><circle cx="200" cy="40" r="8"/><circle cx="240" cy="60" r="8"/><circle cx="280" cy="40" r="8"/><circle cx="320" cy="60" r="8"/><circle cx="360" cy="40" r="8"/></g></svg>
+        <div style="position:relative;z-index:2">
+          <span class="hx-pill">🧪 สื่อการเรียนรู้เชิงโต้ตอบ · เคมี ม.6 หน่วยที่ 13 พอลิเมอร์</span>
+          <label class="hx-music"><span>🎵 ดนตรี</span>
+            <select id="home-bgm-select" onchange="HomeMusic.choose(this.value)" aria-label="เลือกดนตรีหน้าแรก">
+              <option value="adventure">🗺️ ผจญภัยสดใส</option>
+              <option value="bright">☀️ ร่าเริงเบาๆ</option>
+              <option value="exciting">⚡ ตื่นเต้นเร้าใจ</option>
+              <option value="off">🔇 ปิดดนตรี</option>
+            </select>
+          </label>
+          <span id="home-bgm-hint" class="hx-music-hint">คลิกที่ใดก็ได้บนหน้านี้เพื่อเริ่มเพลง</span>
+          <div class="hx-lead">ชุดกิจกรรมการทดลองเสมือนจริง</div>
+          <h1 class="hx-title">เรื่อง <em>โคพอลิเมอร์</em></h1>
+          <p class="hx-sub">ตามกระบวนการทำนาย–สังเกต–อธิบาย (POE)</p>
+          <div class="hx-hook"><div class="q">จากโครงสร้างระดับโมเลกุล<br>สู่<em>การออกแบบสมบัติ</em><span style="white-space:nowrap">โคพอลิเมอร์</span></div>
+            <div class="a">ฝึกทำนาย สังเกต และอธิบายด้วยหลักฐานจากการทดลอง<br>เพื่อแยกความต่างของ<span style="white-space:nowrap">พอลิเมอร์</span> และเลือกใช้<span style="white-space:nowrap">โคพอลิเมอร์</span><br>ให้เหมาะกับโจทย์การใช้งานจริง</div></div>
+          <div class="hx-chips"><span>🔬 3 การทดลอง</span><span>🧑‍🔧 3 โจทย์ลูกค้า</span><span>🏆 สะสมแต้มดาวเพื่อพิชิตถ้วยรางวัลพิเศษ</span></div>
+        </div>
+        <div class="hx-id">
+          <span class="hx-badge">🚀 เริ่มภารกิจ</span>
+          <h3 class="font-heading font-bold">พร้อมเป็นนักเคมีวัสดุแล้วหรือยัง?</h3>
+          <div style="font-size:14px;color:#475569;margin-bottom:14px">กรอก <b>ห้อง · เลขที่ · กลุ่ม</b> เพื่อรับรหัสประจำตัว (ใช้แทนชื่อจริงตาม PDPA)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;font-size:12.5px;font-weight:800;color:#334155">
+            <label>ห้อง<input id="login-room" class="hx-in" type="text" placeholder="เช่น 6/1" oninput="updateCodePreview()" /></label>
+            <label>เลขที่<input id="login-no" class="hx-in" type="text" inputmode="numeric" placeholder="เช่น 05" oninput="updateCodePreview()" /></label>
+            <label>กลุ่ม<select id="login-group" class="hx-in" style="cursor:pointer" onchange="updateCodePreview()">
+              <option>กลุ่ม 1</option><option>กลุ่ม 2</option><option>กลุ่ม 3</option><option>กลุ่ม 4</option><option>กลุ่ม 5</option><option>กลุ่ม 6</option><option>กลุ่ม 7</option><option>กลุ่ม 8</option><option value="เรียนย้อนหลัง">เรียนย้อนหลัง (เดี่ยว)</option></select></label>
+          </div>
+          <div class="hx-ex" id="hx-ex">
+            <div style="font-size:12px;font-weight:800;color:#4338CA;margin-bottom:4px" id="hx-ex-title">📌 ตัวอย่างการกรอก</div>
+            <div id="hx-ex-body">ห้อง <b>6/1</b> · เลขที่ <b>05</b> · กลุ่ม <b>2</b> → รหัสของคุณคือ <span class="hx-code">601-05-G2</span></div>
+            <div style="font-size:11.5px;color:#64748B;margin-top:4px">ระบบสร้างรหัสให้อัตโนมัติ และใช้รหัสนี้ทุกตอน ไม่ต้องกรอกซ้ำ</div>
+          </div>
+          <button onclick="saveStudentProfile()" class="btn-gold">รับรหัสและเริ่มภารกิจ →</button>
+          <p id="login-feedback" class="text-xs text-emerald-700 font-semibold hidden" style="margin-top:10px"></p>
+        </div>
+      </div>
+
+      <div class="hx-sec"><div><h2 class="font-heading">🗺️ เส้นทางการเรียนรู้</h2><p>ทำทีละด่านตามเส้นทาง ปุ่มสีทองคือขั้นถัดไปของคุณ</p></div>
+        <div class="hx-prog"><span id="hx-prog-text">0 / 5 ด่าน</span><div class="hx-bar"><i id="hx-prog-bar" style="width:4%"></i></div></div></div>
+      <div class="hx-track">
+          <div id="hx-st-pre" class="hx-st" data-g="linear-gradient(180deg,#FED7AA 0%,#FDBA74 45%,#FB923C 100%)" data-s="#C2410C">
+            <div class="hx-node" style="border-color:#F97316;color:#F97316">PRE</div>
+            <div class="hx-tile" style="background:linear-gradient(135deg,#FBBF24,#F97316)"><span class="wm">📝</span><span class="ic">📝</span></div>
+            <div class="hx-mid"><span class="hx-tag" style="background:#FFF7ED;color:#F97316;border:1px solid #F9731633">ด่าน 0 · เริ่มต้น</span><h4 class="font-heading">แบบทดสอบวินิจฉัยก่อนเรียน</h4><p>แบบทดสอบสองระดับ 4 ข้อ และคำถามวิเคราะห์ 1 ข้อ เพื่อสำรวจความเข้าใจเดิมก่อนเริ่มเรียน</p></div>
+            <div class="hx-act"><div class="hx-meta"><span>5 ข้อ</span><span id="hx-status-pre">พร้อมใช้งาน</span></div>
+              <div class="hx-stars" id="hx-stars-pre">⭐ 0/1 ดาว</div>
+              <button id="hx-btn-pre" onclick="switchView('pretest')" class="btn-3d">เริ่มทำ Pre-test →</button></div>
+          </div>
+          <div id="hx-st-p1" class="hx-st" data-g="linear-gradient(180deg,#A7F3D0 0%,#6EE7B7 45%,#34D399 100%)" data-s="#047857">
+            <div class="hx-node" style="border-color:#059669;color:#059669">1</div>
+            <div class="hx-tile" style="background:linear-gradient(135deg,#34D399,#059669)"><span class="wm">🧩</span><span class="ic">🧩</span></div>
+            <div class="hx-mid"><span class="hx-tag" style="background:#ECFDF5;color:#059669;border:1px solid #05966933">ด่าน 1</span><h4 class="font-heading">พอลิเมอร์ผสม vs. โคพอลิเมอร์</h4><p>ทดสอบสมบัติ และสังเกตโครงสร้างระดับโมเลกุล เพื่อเปรียบเทียบความแตกต่างพอลิเมอร์ผสมและโคพอลิเมอร์</p></div>
+            <div class="hx-act"><div class="hx-meta"><span>3 ช่วง POE</span><span id="hx-status-p1">พร้อมใช้งาน</span></div>
+              <div class="hx-stars" id="hx-stars-p1">⭐ 0/4 ดาว</div>
+              <button id="hx-btn-p1" onclick="switchView('part1')" class="btn-3d">เข้าสู่ตอนที่ 1 →</button></div>
+          </div>
+          <div id="hx-st-p2" class="hx-st" data-g="linear-gradient(180deg,#BAE6FD 0%,#7DD3FC 45%,#38BDF8 100%)" data-s="#0369A1">
+            <div class="hx-node" style="border-color:#0284C7;color:#0284C7">2</div>
+            <div class="hx-tile" style="background:linear-gradient(135deg,#38BDF8,#0284C7)"><span class="wm">⚗️</span><span class="ic">⚗️</span></div>
+            <div class="hx-mid"><span class="hx-tag" style="background:#F0F9FF;color:#0284C7;border:1px solid #0284C733">ด่าน 2</span><h4 class="font-heading">โฮโมพอลิเมอร์ vs. โคพอลิเมอร์</h4><p>การทดลองเสมือนจริง 4 แบบจำลอง เพื่อเปรียบเทียบสมบัติของโฮโมพอลิเมอร์และโคพอลิเมอร์</p></div>
+            <div class="hx-act"><div class="hx-meta"><span>4 แบบจำลอง</span><span id="hx-status-p2">พร้อมใช้งาน</span></div>
+              <div class="hx-stars" id="hx-stars-p2">⭐ 0/4 ดาว</div>
+              <button id="hx-btn-p2" onclick="switchView('part2')" class="btn-3d">เข้าสู่ตอนที่ 2 →</button></div>
+          </div>
+          <div id="hx-st-p3" class="hx-st" data-g="linear-gradient(180deg,#DDD6FE 0%,#C4B5FD 45%,#A78BFA 100%)" data-s="#6D28D9">
+            <div class="hx-node" style="border-color:#7C3AED;color:#7C3AED">3</div>
+            <div class="hx-tile" style="background:linear-gradient(135deg,#A78BFA,#7C3AED)"><span class="wm">🏭</span><span class="ic">🏭</span></div>
+            <div class="hx-mid"><span class="hx-tag" style="background:#F5F3FF;color:#7C3AED;border:1px solid #7C3AED33">ด่าน 3 · เลือก 1 โจทย์</span><h4 class="font-heading">ศูนย์ทดสอบวัสดุพอลิเมอร์</h4><p>วิเคราะห์โครงสร้างเคมีและทดสอบสมบัติวัสดุจาก 3 สถานการณ์จำลอง (หน้ายางรถยนต์ พื้นรองเท้ากีฬา และปะเก็นทนน้ำมัน)</p></div>
+            <div class="hx-act"><div class="hx-meta"><span>3 โจทย์</span><span id="hx-status-p3">พร้อมใช้งาน</span></div>
+              <div class="hx-stars" id="hx-stars-p3">⭐ 0/6 ดาว</div>
+              <button id="hx-btn-p3" onclick="switchView('part3')" class="btn-3d">เข้าสู่ตอนที่ 3 →</button></div>
+          </div>
+          <div id="hx-st-post" class="hx-st" data-g="linear-gradient(180deg,#FBCFE8 0%,#F9A8D4 45%,#F472B6 100%)" data-s="#BE123C">
+            <div class="hx-node" style="border-color:#E11D48;color:#E11D48">POST</div>
+            <div class="hx-tile" style="background:linear-gradient(135deg,#F472B6,#E11D48)"><span class="wm">🏆</span><span class="ic">🏆</span></div>
+            <div class="hx-mid"><span class="hx-tag" style="background:#FDF2F8;color:#E11D48;border:1px solid #E11D4833">ด่านสุดท้าย</span><h4 class="font-heading">หลังเรียน & Exit Ticket</h4><p>ตรวจสอบความเข้าใจหลังจบกิจกรรม ประยุกต์ใช้ความรู้กับสถานการณ์ใหม่ และสะท้อนผลการเรียนรู้รายบุคคล</p></div>
+            <div class="hx-act"><div class="hx-meta"><span>🏅 ถ้วยรางวัล</span><span id="hx-status-post">พร้อมใช้งาน</span></div>
+              <div class="hx-stars" id="hx-stars-post">⭐ 0/5 ดาว</div>
+              <button id="hx-btn-post" onclick="switchView('posttest')" class="btn-3d">ทำ Post-test →</button></div>
+          </div>
+      </div>
+      <div class="hx-teach no-print"><div class="ic">💻</div><div style="flex:1;min-width:220px"><div style="font-size:12px;font-weight:700;opacity:.75">สำหรับครู · 🔒 เฉพาะผู้สอน</div><div class="font-heading" style="font-size:19px;font-weight:700">ระบบติดตามผลการเรียนรู้</div><div style="font-size:14px;opacity:.85">สรุปผลสัมฤทธิ์รายบุคคล ตรวจสอบความก้าวหน้าของผู้เรียน และสรุปผล · CSV · PDF</div></div>
+        <button onclick="window.open('teacher.html', '_blank', 'noopener')" class="btn-3d" style="width:270px;color:#fff;background:linear-gradient(180deg,#475569 0%,#1E293B 55%,#0F172A 100%);box-shadow:0 6px 0 #000,inset 0 2px 0 rgba(255,255,255,.25);border:1px solid #334155">เข้าสู่พื้นที่ครูผู้สอน →</button></div>
+    </section>
+
+    <!-- ==================== VIEW 1: PRE-TEST ==================== -->
+    <section id="view-pretest" class="hidden max-w-4xl mx-auto space-y-5">
+      <div class="lab-card rounded-3xl overflow-hidden">
+        <div class="bg-gradient-to-r from-sky-600 to-blue-600 px-6 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-bold">📝 แบบทดสอบวินิจฉัยก่อนเรียน (Pre-test)</h2>
+            <p class="text-xs sm:text-sm text-sky-100">เลือกคำตอบพร้อมเหตุผล 4 ข้อ + อธิบายสั้นๆ 1 ข้อ · ใช้ความรู้เดิม</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-heading font-bold">ก่อนเริ่มเรียน</span>
+        </div>
+        <div id="pretest-container" class="p-5 sm:p-6 space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: POST-TEST & EXIT TICKET ==================== -->
+    <section id="view-posttest" class="hidden max-w-4xl mx-auto space-y-5">
+      <div class="lab-card rounded-3xl overflow-hidden">
+        <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-bold">✅ แบบทดสอบหลังเรียน & Exit Ticket รายบุคคล</h2>
+            <p class="text-xs sm:text-sm text-emerald-100">วัดความก้าวหน้าเทียบกับก่อนเรียน + ประยุกต์ใช้สถานการณ์ใหม่ (สายพานลำเลียง) + ประเมินตนเองการอธิบาย</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-heading font-bold">ท้ายคาบ 5 นาที</span>
+        </div>
+        <div id="posttest-container" class="p-5 sm:p-6 space-y-5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== GLOSSARY MODAL ==================== -->
+  <div id="glossary-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto no-print" onclick="if(event.target === this) closeGlossary()">
+    <div class="bg-white rounded-3xl max-w-2xl w-full border-2 border-amber-300 shadow-2xl overflow-hidden my-auto">
+      <div class="bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-3.5 text-white flex items-center justify-between">
+        <h3 class="font-heading font-bold text-lg">📖 คำย่อสำคัญควรรู้ (SBR · TPE · NBR · –CN · POE)</h3>
+        <button onclick="closeGlossary()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-2.5 text-sm">
+        <div class="p-3 rounded-xl bg-sky-50 border border-sky-200"><strong>SBR (Styrene-Butadiene Rubber):</strong> ยางสไตรีน–บิวทาไดอีน โคพอลิเมอร์แบบสุ่ม ใช้ทำหน้ายางรถยนต์ที่ต้องทนการสึกหรอและสึกเรียบสม่ำเสมอ</div>
+        <div class="p-3 rounded-xl bg-violet-50 border border-violet-200"><strong>TPE (Thermoplastic Elastomer):</strong> ยางเทอร์โมพลาสติก เช่น SBS ซึ่งเป็นแบบบล็อก มีกลุ่มแข็งขนาดเล็กช่วยคงรูปกระจายอยู่ในเนื้อที่ยืดหยุ่น หลอมขึ้นรูปใหม่ได้ด้วยความร้อน ใช้ทำพื้นรองเท้า</div>
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><strong>NBR (Nitrile Butadiene Rubber):</strong> ยางไนไทรล์ทนน้ำมันและตัวทำละลายอินทรีย์ ใช้ทำปะเก็นเครื่องยนต์</div>
+        <div class="p-3 rounded-xl bg-blue-50 border border-blue-200"><strong>–CN (Cyano group / หมู่ไซยาโน):</strong> หมู่ที่มีขั้วสูงในอะคริโลไนไทรล์ เพราะ N มีค่าอิเล็กโทรเนกาติวิตีสูงกว่า C น้ำมันที่ไม่มีขั้วจึงแทรกซึมเข้าเนื้อยางได้ยาก</div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><strong>POE (Predict – Observe – Explain):</strong> กระบวนการเรียนรู้ 3 ช่วง คือ ทำนายก่อนทดลอง → สังเกตผลการทดลอง → อธิบายโดยเทียบผลกับคำทำนาย (ช่วงอธิบายของตอนที่ 3 ตอบ 3 ส่วน: เลือกการจัดเรียง → ผลทดสอบที่สนับสนุน → เหตุผลจากโครงสร้างโมเลกุล)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT CONTROLLER ==================== -->
+  <script>
+    // ==================== 1. CONFIG & STATE ====================
+    const PART_FILES = {
+      part1: 'part1_blend_vs_copolymer.html.html',
+      part2: 'part2_homopolymer_vs_copolymer.html.html',
+      part3: 'part3_copolymer_arrangement_missions.html.html'
+    };
+
+    const STORAGE_KEY = 'copolymer_microlab_hub_records_v1';
+    const CURRENT_KEY = 'copolymer_current_student_v1';
+    const App = {
+      currentView: 'home',
+      studentId: '',
+      group: 'กลุ่ม 1',
+      completed: { part1: false, part2: false, part3: false },
+      parts: { part1: null, part2: null, part3: null },
+      pre: { done: false, score: 0, m1Wrong: false, m2Wrong: false, openAns: '' },
+      post: { done: false, score: 0, m1Wrong: false, m2Wrong: false, conveyorAns: '', cerSelf: '' }
+    };
+
+    // ==================== UI SOUND (เสียงคลิกทุกหน้า) ====================
+    const UISound = {
+      ctx: null, on: true, last: 0,
+      tone(f1, f2, delay, dur, vol, type) {
+        const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+        o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.01);
+      },
+      play(kind) {
+        if (!this.on) return;
+        try {
+          if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+          this.ctx.resume();
+          if (kind === 'chime') [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, f, i * 0.08, 0.28, 0.1, 'triangle'));
+          else { this.tone(620, 340, 0, 0.07, 0.13, 'sine'); this.tone(1240, 900, 0, 0.03, 0.035, 'triangle'); }
+        } catch (e) {}
+      },
+      set(on) {
+        this.on = on;
+        const b = document.getElementById('hdr-sfx');
+        if (b) { b.textContent = on ? '🔊' : '🔇'; b.title = b.ariaLabel = on ? 'เสียงคลิก: เปิด (กดเพื่อปิด)' : 'เสียงคลิก: ปิด (กดเพื่อเปิด)'; }
+        try { localStorage.setItem('copolymer_sfx_v1', on ? '1' : '0'); } catch (e) {}
+      },
+      boot() {
+        let v = '1'; try { v = localStorage.getItem('copolymer_sfx_v1') || '1'; } catch (e) {}
+        this.set(v !== '0');
+        document.addEventListener('click', (ev) => {
+          if (!ev.target.closest || !ev.target.closest('button,select,label,input,textarea,a,[onclick]')) return;
+          const now = performance.now(); if (now - this.last < 90) return; this.last = now;
+          this.play('click');
+        }, true);
+      }
+    };
+
+    // ==================== HOME MUSIC (แต่งด้วยโค้ด ไม่ใช้ไฟล์เสียง · เล่นเฉพาะหน้าแรก) ====================
+    const HOME_TRACKS = {
+      // 1 แถว = 1 ห้องเพลง (เขบ็ต 8 ตัว) · ตัวเลข = โน้ต MIDI · 0 = หยุด · -1 = ลากเสียง
+      adventure: { bpm: 132, drums: 1, chords: ['D','A','Bm','G','D','A','G','A','Bm','G','D','A','Bm','G','A','A'], mel: [
+        [69,-1,74,-1,-1,76,78,-1],[76,-1,73,-1,69,-1,-1,0],[71,-1,74,-1,-1,76,78,-1],[79,-1,78,76,74,-1,-1,0],
+        [78,-1,81,-1,-1,79,78,-1],[76,-1,78,-1,73,-1,-1,0],[74,76,78,79,-1,78,76,74],[76,-1,-1,-1,69,-1,73,-1],
+        [78,-1,78,76,74,-1,71,-1],[74,-1,74,76,79,-1,-1,-1],[78,-1,76,74,69,-1,74,-1],[76,-1,-1,-1,0,69,73,76],
+        [78,-1,78,79,81,-1,78,-1],[83,-1,81,79,78,-1,76,-1],[76,78,79,81,-1,79,78,76],[81,-1,-1,-1,0,0,69,73]] },
+      bright: { bpm: 116, drums: 0.45, chords: ['C','Am','F','G','C','Em','F','G','F','G','Em','Am','F','G','C','C'], mel: [
+        [76,-1,79,76,72,-1,74,76],[72,-1,76,-1,69,-1,-1,0],[69,72,77,-1,76,-1,74,72],[74,-1,-1,71,67,-1,71,74],
+        [76,-1,79,-1,84,-1,83,79],[79,-1,76,-1,71,-1,-1,0],[77,76,74,72,69,-1,72,-1],[74,-1,-1,-1,79,-1,0,0],
+        [81,-1,77,81,84,-1,81,-1],[79,-1,74,79,83,-1,-1,0],[79,-1,76,79,83,-1,79,-1],[81,-1,76,-1,72,-1,-1,0],
+        [77,-1,81,-1,79,77,76,77],[79,-1,74,-1,71,-1,74,-1],[76,79,84,-1,79,-1,76,-1],[72,-1,-1,-1,0,0,74,76]] },
+      exciting: { bpm: 148, drums: 1.15, chords: ['Dm','Bb','C','Dm','Gm','Dm','A','A','Bb','C','Dm','Dm','Bb','C','A','A'], mel: [
+        [74,-1,69,74,77,-1,76,74],[77,-1,74,70,74,-1,-1,0],[76,-1,72,76,79,-1,77,76],[77,76,74,-1,69,-1,-1,0],
+        [79,-1,74,79,82,-1,81,79],[81,-1,77,-1,74,-1,77,-1],[76,77,76,73,69,-1,73,-1],[76,-1,-1,-1,0,69,73,76],
+        [77,-1,77,79,82,-1,77,-1],[79,-1,79,81,84,-1,79,-1],[81,-1,-1,77,81,-1,86,-1],[81,82,81,79,77,-1,-1,0],
+        [82,-1,81,79,77,-1,74,-1],[79,-1,77,76,72,-1,76,-1],[73,76,79,81,-1,79,76,73],[81,-1,-1,-1,0,0,69,73]] }
+    };
+    const HOME_CHORDS = { C: [48,64,67,72], D: [50,62,66,69], Dm: [50,62,65,69], Em: [52,64,67,71], F: [53,65,69,72], G: [43,62,67,71], Gm: [43,62,67,70], A: [45,61,64,69], Am: [45,64,69,72], Bb: [46,62,65,70], Bm: [47,62,66,71] };
+    const HOME_BGM_KEY = 'copolymer_home_bgm_v1';
+
+    const HomeMusic = {
+      ctx: null, out: null, noise: null, timer: null, style: 'adventure', step: 0, nextTime: 0, unlocked: false,
+
+      setup(ctx) {
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -16; comp.ratio.value = 3;
+        const master = ctx.createGain(); master.gain.value = 0.55;
+        master.connect(comp); comp.connect(ctx.destination);
+        const len = Math.floor(ctx.sampleRate * 0.25), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        return { master, noise: buf };
+      },
+      tone(ctx, out, type, midi, t, dur, vol, cutoff) {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.012);
+        g.gain.setTargetAtTime(vol * 0.55, t + 0.03, 0.09);
+        g.gain.setTargetAtTime(0.0001, t + dur * 0.85, 0.05);
+        if (cutoff) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cutoff; o.connect(f); f.connect(g); } else o.connect(g);
+        g.connect(out); o.start(t); o.stop(t + dur + 0.3);
+      },
+      hit(ctx, out, noise, kind, t, vol) {
+        const g = ctx.createGain(); g.connect(out);
+        if (kind === 'kick') {
+          const o = ctx.createOscillator(); o.frequency.setValueAtTime(135, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.11);
+          g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17); o.connect(g); o.start(t); o.stop(t + 0.18);
+        } else {
+          const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(); n.buffer = noise;
+          f.type = kind === 'hat' ? 'highpass' : 'bandpass'; f.frequency.value = kind === 'hat' ? 7500 : 1900;
+          const d = kind === 'hat' ? 0.045 : 0.13;
+          g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); n.connect(f); f.connect(g); n.start(t); n.stop(t + d + 0.02);
+        }
+      },
+      // วางโน้ต 1 จังหวะ (เขบ็ต 1 ตัว)
+      schedule(ctx, out, noise, trackName, step, t) {
+        const tr = HOME_TRACKS[trackName], e = 30 / tr.bpm, bars = tr.mel.length;
+        const bar = Math.floor(step / 8) % bars, i = step % 8, loop = Math.floor(step / (8 * bars));
+        const line = tr.mel[bar], ch = HOME_CHORDS[tr.chords[bar]], n = line[i];
+        if (n > 0) {
+          let len = 1; while (i + len < 8 && line[i + len] === -1) len++;
+          this.tone(ctx, out, 'triangle', n, t, e * len, 0.20);
+          this.tone(ctx, out, 'square', n, t, e * len, 0.035, 2600);
+          if (bar >= 8 || loop % 2 === 1) this.tone(ctx, out, 'sine', n + 12, t, e * Math.min(len, 1.5), 0.045);
+        }
+        this.tone(ctx, out, 'sine', ch[[1, 2, 3, 2, 1, 3, 2, 3][i]] + (trackName === 'bright' ? 12 : 0), t, e * 0.8, 0.07);
+        if ([0, 3, 4, 6].includes(i)) this.tone(ctx, out, 'triangle', ch[0] - (i === 6 ? -7 : 0), t, e * 1.1, 0.19, 900);
+        if (i === 0) [1, 2, 3].forEach(k => this.tone(ctx, out, 'sawtooth', ch[k], t, e * 7.4, 0.022, 1100));
+        const dv = tr.drums;
+        if (i === 0 || i === 4 || (i === 3 && trackName !== 'bright') || (trackName === 'exciting' && i % 2 === 0)) this.hit(ctx, out, noise, 'kick', t, 0.30 * dv);
+        if (i === 2 || i === 6) this.hit(ctx, out, noise, 'snare', t, 0.16 * dv);
+        this.hit(ctx, out, noise, 'hat', t, (i % 2 ? 0.05 : 0.028) * dv);
+        if (bar % 8 === 7 && i >= 4) this.hit(ctx, out, noise, 'snare', t, (0.07 + (i - 4) * 0.03) * dv);
+      },
+      play() {
+        this.stop();
+        if (this.style === 'off' || App.currentView !== 'home' || document.hidden || !this.unlocked) return;
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        try {
+          if (!this.ctx) this.ctx = new AC();
+          this.ctx.resume();
+          const rig = this.setup(this.ctx);
+          this.out = rig.master; this.noise = rig.noise;
+          this.step = 0; this.nextTime = this.ctx.currentTime + 0.08;
+          this.timer = setInterval(() => {
+            if (this.ctx.state !== 'running') { this.nextTime = this.ctx.currentTime + 0.08; return; }
+            while (this.nextTime < this.ctx.currentTime + 0.25) {
+              this.schedule(this.ctx, this.out, this.noise, this.style, this.step++, this.nextTime);
+              this.nextTime += 30 / HOME_TRACKS[this.style].bpm;
+            }
+          }, 60);
+          const h = document.getElementById('home-bgm-hint'); if (h) h.style.visibility = 'hidden';
+        } catch (err) {}
+      },
+      stop() {
+        if (this.timer) { clearInterval(this.timer); this.timer = null; }
+        if (this.out && this.ctx) {
+          const g = this.out; this.out = null;
+          g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06);
+          setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 500);
+        }
+      },
+      choose(v) {
+        this.style = v; this.unlocked = true;
+        try { localStorage.setItem(HOME_BGM_KEY, v); } catch (e) {}
+        const h = document.getElementById('home-bgm-hint'); if (h) h.style.visibility = 'hidden';
+        this.play();
+      },
+      boot() {
+        try { const v = localStorage.getItem(HOME_BGM_KEY); if (v === 'off' || HOME_TRACKS[v]) this.style = v; } catch (e) {}
+        document.getElementById('home-bgm-select').value = this.style;
+        if (this.style === 'off') document.getElementById('home-bgm-hint').style.visibility = 'hidden';
+        // เบราว์เซอร์อนุญาตให้เล่นเสียงหลังผู้ใช้คลิกหรือกดแป้นครั้งแรกเท่านั้น
+        const first = (ev) => {
+          document.removeEventListener('click', first); document.removeEventListener('keydown', first);
+          if (this.unlocked) return;
+          this.unlocked = true;
+          if (!(ev.target && ev.target.id === 'home-bgm-select')) this.play();
+          else setTimeout(() => { if (!this.timer) this.play(); }, 0);
+        };
+        document.addEventListener('click', first); document.addEventListener('keydown', first);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) this.stop(); else this.play(); });
+      }
+    };
+
+    // ==================== 2. NAVIGATION & IFRAME AUDIO ISOLATION ====================
+    function switchView(view) {
+      const iframeSection = document.getElementById('view-iframe');
+      const iframe = document.getElementById('lesson-iframe');
+      const mainContainer = document.getElementById('main-container');
+
+      // หยุดเสียงและรีเซ็ต iframe ของตอนเก่าทันทีทุกครั้งที่สลับหน้า เพื่อไม่ให้เสียงซ้อนกัน
+      if (iframe.src !== 'about:blank') {
+        iframe.src = 'about:blank';
+      }
+
+      const cameFrom = App.currentView;
+      App.currentView = view;
+      if (view !== 'home') HomeMusic.stop(); else if (cameFrom !== 'home' || !HomeMusic.timer) HomeMusic.play();
+
+      // อัปเดตสไตล์ปุ่ม Navbar
+      ['home', 'pretest', 'part1', 'part2', 'part3', 'posttest'].forEach(v => {
+        const btn = document.getElementById(`nav-${v}`);
+        if (!btn) return;
+        btn.className = v === view
+          ? 'px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer bg-sky-600 text-white shadow-sm'
+          : 'px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer text-slate-700 hover:bg-slate-100';
+      });
+
+      const isPartView = Boolean(PART_FILES[view]);
+      if (isPartView) {
+        mainContainer.classList.add('hidden');
+        iframeSection.classList.remove('hidden');
+        // โหลดไฟล์ต้นฉบับของตอนนั้นๆ เข้าสู่ iframe โดยตรง
+        setTimeout(() => {
+          iframe.src = PART_FILES[view] + ('?sid=' + encodeURIComponent(App.studentId || '') + '&bgm=' + (App.partBgm || 'off') + '&sfx=' + (UISound.on ? 1 : 0));
+        }, 20);
+      } else {
+        iframeSection.classList.add('hidden');
+        mainContainer.classList.remove('hidden');
+        ['home', 'pretest', 'posttest'].forEach(v => {
+          document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        });
+        if (view === 'pretest') renderPretest();
+        if (view === 'posttest') renderPosttest();
+        updateHomeBadges();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // ==================== 3. RECEIVE NAVIGATION SIGNALS FROM IFRAMES ====================
+    window.addEventListener('message', function (event) {
+      const data = event.data;
+      if (data && data.type === 'SAVE_RESULT') { receivePartResult(data); return; }
+      if (data && data.type === 'SFX') { UISound.set(Boolean(data.on)); return; }
+      if (data && data.type === 'BGM') { App.partBgm = ['upbeat', 'quest', 'marimba'].includes(data.style) ? data.style : 'off'; return; }
+      if (!data || data.type !== 'NAVIGATE') return;
+
+      // บันทึกสถานะผ่านตอน (ถ้ามีส่งมา)
+      if (data.completed && Object.prototype.hasOwnProperty.call(App.completed, data.completed)) {
+        const firstTime = !App.completed[data.completed];
+        App.completed[data.completed] = true;
+        syncCurrentStudentRecord();
+        if (firstTime) Online.addPart(data.completed);
+        updateHomeBadges();
+      }
+
+      // สลับไปยังหน้าที่ไฟล์ลูกส่งคำสั่งมา
+      const allowedTargets = ['home', 'pretest', 'part1', 'part2', 'part3', 'posttest'];
+      if (allowedTargets.includes(data.target)) {
+        switchView(data.target);
+      }
+    });
+
+    // รับผลที่นักเรียนกด "ส่งผลเข้าระบบ" จากตอนที่ 1–3
+    function receivePartResult(data) {
+      const part = data.completed;
+      if (!Object.prototype.hasOwnProperty.call(App.completed, part)) return;
+      const p = data.payload || {};
+      if (!App.studentId && data.studentId) {
+        App.studentId = String(data.studentId).trim();
+        const pill = document.getElementById('hdr-student-pill');
+        if (pill) pill.textContent = `👤 ${App.studentId} · ${App.group}`;
+      }
+      let summary = '';
+      if (part === 'part1') summary = `ทำนาย ${p.prediction || '-'} ${p.predictionMatched ? '(ตรงผล)' : '(ปรับแนวคิด)'}`;
+      if (part === 'part2') summary = `ทำนายตรง ${p.predictMatched ?? '-'}/4 แบบ`;
+      if (part === 'part3') summary = `${p.caseCode || ''} ${p.predictionMatched ? '(ทำนายตรงผล)' : '(ปรับแนวคิด)'}`.trim();
+      App.completed[part] = true;
+      const prev = App.parts[part] || {};
+      const entry = { summary, time: p.timestamp || new Date().toLocaleString('th-TH') };
+      if (part === 'part3') {
+        const cases = Object.assign({}, prev.cases || {});
+        const code = p.caseCode || 'ตอนย่อย';
+        const old = cases[code];
+        const now = { wrong: Number(p.cerWrongCount) || 0, matched: Boolean(p.predictionMatched) };
+        cases[code] = old ? { wrong: Math.min(old.wrong, now.wrong), matched: old.matched && now.matched } : now;
+        entry.cases = cases;
+        entry.summary = Object.keys(cases).join(' · ');
+      } else {
+        const revised = Number(p.explainRevised) || 0;
+        const matched = part === 'part1' ? Boolean(p.predictionMatched) : (Number(p.predictMatched) === 4);
+        entry.revised = prev.revised !== undefined ? Math.min(prev.revised, revised) : revised;
+        entry.mismatch = Boolean(prev.mismatch) || !matched;
+      }
+      App.parts[part] = entry;
+      syncCurrentStudentRecord();
+      updateHomeBadges();
+      flashStars();
+      Online.addPart(part);
+    }
+
+    // ==================== STAR & TROPHY SYSTEM ====================
+    const STAR_MAX = { pre: 1, part1: 4, part2: 4, part3: 6, post: 5 };
+    function computeStars(src) {
+      const r = src || App;
+      const parts = r.parts || {};
+      const st = { pre: 0, part1: 0, part2: 0, part3: 0, post: 0 };
+      if (r.pre && r.pre.done) st.pre = 1;
+      ['part1', 'part2'].forEach(k => { const d = parts[k]; if (d && d.revised !== undefined) st[k] = 3 + (d.revised === 0 ? 1 : 0); });
+      const p3 = parts.part3 && parts.part3.cases ? parts.part3.cases : {};
+      const codes = Object.keys(p3);
+      if (codes.length) st.part3 = 3 + (codes.some(c => p3[c].wrong === 0) ? 1 : 0) + Math.min(2, codes.length - 1);
+      if (r.post && r.post.done) st.post = Math.max(Number(r.post.score) || 0, Number(r.post.score2) || 0) + ((r.post.conveyorAns || '').trim() ? 1 : 0);
+      const total = st.pre + st.part1 + st.part2 + st.part3 + st.post;
+      const badges = [];
+      const anyMismatch = ['part1', 'part2'].some(k => parts[k] && parts[k].mismatch) || codes.some(c => !p3[c].matched);
+      if (anyMismatch) badges.push({ icon: '🔄', name: 'นักปรับแนวคิด', desc: 'ทำนายไม่ตรงผล แล้วอธิบายใหม่ได้ถูกต้อง' });
+      if (parts.part1 && parts.part2 && codes.length) badges.push({ icon: '🔍', name: 'นักสังเกต', desc: 'ทำภารกิจครบทุกตอน' });
+      if (codes.length >= 3) badges.push({ icon: '🏭', name: 'นักออกแบบวัสดุ', desc: 'แก้โจทย์ลูกค้าครบทั้ง 3 ราย' });
+      const allDone = Boolean(r.pre && r.pre.done) && Boolean(r.completed && r.completed.part1) && Boolean(r.completed && r.completed.part2) && Boolean(r.completed && r.completed.part3) && Boolean(r.post && r.post.done);
+      let trophy = null;
+      if (allDone) {
+        if (total >= 17) trophy = { key: 'gold', icon: '🥇', name: 'ถ้วยทอง', title: 'ขอแสดงความยินดี! คุณคือสุดยอดนักออกแบบโคพอลิเมอร์', msg: 'คุณพิชิตเส้นทางนักเคมีวัสดุครบทั้ง 5 ด่าน และใช้หลักฐานจากการทดลองเลือกวัสดุได้อย่างยอดเยี่ยม', bg: 'linear-gradient(135deg,#FEF9C3,#FDE68A)', ring: '#F59E0B' };
+        else if (total >= 12) trophy = { key: 'silver', icon: '🥈', name: 'ถ้วยเงิน', title: 'ขอแสดงความยินดี! คุณคือนักเคมีวัสดุฝีมือดี', msg: 'คุณพิชิตเส้นทางนักเคมีวัสดุครบทั้ง 5 ด่าน และเชื่อมโยงการจัดเรียงมอนอเมอร์กับสมบัติได้ดีมาก', bg: 'linear-gradient(135deg,#F1F5F9,#CBD5E1)', ring: '#64748B' };
+        else trophy = { key: 'bronze', icon: '🥉', name: 'ถ้วยทองแดง', title: 'ขอแสดงความยินดี! คุณผ่านเส้นทางนักเคมีวัสดุครบแล้ว', msg: 'คุณเดินทางครบทั้ง 5 ด่าน ลองทบทวนอีกครั้งเพื่อสะสมดาวและพิชิตถ้วยระดับสูงขึ้น', bg: 'linear-gradient(135deg,#FFEDD5,#FDBA74)', ring: '#C2410C' };
+      }
+      return { st, total, badges, trophy, allDone };
+    }
+
+    function flashStars() {
+      const el = document.getElementById('hdr-stars');
+      if (!el || !el.animate) return;
+      el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 600, easing: 'ease-out' });
+    }
+
+    function makeStudentCode(room, no, group) {
+      const r = String(room || '').trim().replace(/\s+/g, '');
+      let roomCode = '';
+      const m = r.match(/^(\d+)\s*[\/\-.]\s*(\d+)$/);
+      if (m) roomCode = m[1] + m[2].padStart(2, '0');
+      else roomCode = r.replace(/[^0-9A-Za-z]/g, '');
+      const n = String(no || '').trim().replace(/[^0-9]/g, '');
+      if (!roomCode || !n) return '';
+      const g = group === 'เรียนย้อนหลัง' ? 'R' : ('G' + String(group).replace(/[^0-9]/g, ''));
+      return `${roomCode}-${n.padStart(2, '0')}-${g}`;
+    }
+
+    function updateCodePreview() {
+      const room = document.getElementById('login-room').value;
+      const no = document.getElementById('login-no').value;
+      const grp = document.getElementById('login-group').value;
+      const code = makeStudentCode(room, no, grp);
+      const title = document.getElementById('hx-ex-title');
+      const body = document.getElementById('hx-ex-body');
+      if (code) {
+        title.textContent = '✅ รหัสของคุณ';
+        body.innerHTML = `ห้อง <b>${room.trim()}</b> · เลขที่ <b>${no.trim()}</b> · ${grp} → รหัสของคุณคือ <span class="hx-code">${code}</span>`;
+      } else {
+        title.textContent = '📌 ตัวอย่างการกรอก';
+        body.innerHTML = 'ห้อง <b>6/1</b> · เลขที่ <b>05</b> · กลุ่ม <b>2</b> → รหัสของคุณคือ <span class="hx-code">601-05-G2</span>';
+      }
+    }
+
+    // ==================== ระบบส่งผลออนไลน์ (Google Sheets ของครู) ====================
+    const QUEUE_KEY = 'copolymer_queue_v1';
+    const DEVICE_ID = (() => {
+      try { let d = localStorage.getItem('copolymer_device_v1'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('copolymer_device_v1', d); } return d; } catch (e) { return 'temp'; }
+    })();
+
+    const Online = {
+      flushing: false,
+      ready() { return /^https:\/\/script\.google\.com\/.+\/exec$/.test(window.COPOLYMER_API || ''); },
+      wait(ms) { return new Promise(r => setTimeout(r, ms)); },
+      // ส่งคำขอ พร้อมลองซ้ำเมื่อเน็ตสะดุดหรือมีคนส่งพร้อมกันมาก
+      async call(body, tries = 4) {
+        if (!this.ready()) return { ok: false, code: 'NO_API' };
+        for (let i = 0; i < tries; i++) {
+          if (i) await this.wait(1200 * i + Math.random() * 1500);
+          const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 40000);
+          try {
+            const r = await fetch(window.COPOLYMER_API, { method: 'POST', body: JSON.stringify(Object.assign({ device: DEVICE_ID }, body)), signal: ctl.signal });
+            const d = await r.json();
+            if (d.ok || !['BUSY', 'ERROR'].includes(d.code)) return d;
+          } catch (e) { /* ลองใหม่ */ } finally { clearTimeout(tm); }
+        }
+        return { ok: false, code: 'NETWORK' };
+      },
+      message(code) {
+        return {
+          NO_API: 'ยังไม่ได้เชื่อมต่อระบบส่งผล กรุณาแจ้งครู',
+          ROOM: 'ห้องนี้ยังไม่เปิดรับผล กรุณาตรวจรหัสห้องหรือแจ้งครู',
+          BAD_CODE: 'รหัสไม่ถูกต้อง กรุณากรอกห้อง เลขที่ และกลุ่มใหม่',
+          INCOMPLETE: 'คำตอบยังไม่ครบ กรุณาตรวจอีกครั้ง'
+        }[code] || 'ส่งไม่สำเร็จ อินเทอร์เน็ตอาจขัดข้อง คำตอบยังอยู่ครบ กรุณากดส่งอีกครั้ง';
+      },
+      queue() { try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch (e) { return []; } },
+      save(q) { try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch (e) {} this.badge(); },
+      addPart(part) {
+        if (!App.studentId) return;
+        const q = this.queue().filter(x => !(x.sid === App.studentId && x.part === part));
+        q.push({ action: 'part', sid: App.studentId, part, entry: App.parts[part] || null, id: Date.now() + Math.random() });
+        this.save(q); this.flush();
+      },
+      async flush() {
+        if (this.flushing || !this.ready()) { this.badge(); return; }
+        this.flushing = true; this.badge();
+        try {
+          for (const item of this.queue()) {
+            const d = await this.call(item, 2);
+            if (d.ok || !['NETWORK', 'BUSY', 'ERROR'].includes(d.code)) this.save(this.queue().filter(x => x.id !== item.id));
+            else break;
+            if (d.ok) applyServerState(d.state);
+          }
+        } finally { this.flushing = false; this.badge(); }
+      },
+      badge() {
+        const el = document.getElementById('hdr-sync'); if (!el) return;
+        const n = this.queue().length;
+        el.classList.toggle('hidden', !App.studentId);
+        el.textContent = !this.ready() ? '⚠️' : n ? '⏳' : '☁️';
+        el.title = !this.ready() ? 'ยังไม่ได้เชื่อมต่อระบบส่งผล' : n ? 'กำลังรอส่งผลให้ครู (จะส่งเองเมื่อมีเน็ต)' : 'ส่งผลให้ครูครบแล้ว';
+      },
+      async login() {
+        const sid = App.studentId; if (!sid) return { ok: false };
+        const d = await this.call({ action: 'login', sid });
+        if (d.ok) applyServerState(d.state);
+        return d;
+      },
+      boot() {
+        window.addEventListener('online', () => this.flush());
+        setInterval(() => { if (this.queue().length) this.flush(); }, 20000);
+        this.badge(); if (App.studentId) this.login(); this.flush();
+      }
+    };
+
+    // รวมสถานะจากเซิร์ฟเวอร์: คะแนนสอบยึดของครู ส่วนตอนที่ 1–3 ที่ยังรอส่งให้คงของเครื่องนี้ไว้
+    function applyServerState(st) {
+      if (!st || st.sid !== App.studentId) return;
+      const before = `${App.pre.done}|${App.post.attempts || 0}`;
+      App.pre = Object.assign({}, App.pre, { done: st.pre.done, score: st.pre.score });
+      App.post = Object.assign({}, App.post, { done: st.post.done, attempts: st.post.attempts, score: st.post.score, score2: st.post.score2, wrong: st.post.wrong, conveyorAns: st.post.conveyor, cerSelf: st.post.self, retry: Boolean(App.post.retry) && st.post.attempts === 1 });
+      const waiting = Online.queue().filter(x => x.sid === st.sid).map(x => x.part);
+      ['part1', 'part2', 'part3'].forEach(k => {
+        if (st.completed[k]) App.completed[k] = true;
+        if (st.parts[k] && !waiting.includes(k)) App.parts[k] = st.parts[k];
+      });
+      syncCurrentStudentRecord();
+      if (before !== `${App.pre.done}|${App.post.attempts || 0}`) {
+        if (App.currentView === 'pretest') renderPretest();
+        if (App.currentView === 'posttest') renderPosttest();
+      }
+    }
+
+    function readAnswers(prefix, items) {
+      const v = (t, i) => Number(document.querySelector(`input[name="${prefix}-${t}-${i}"]:checked`).value);
+      return items.map((_, i) => [v('t1', i), v('t2', i)]);
+    }
+
+    // ส่งแบบทดสอบ: ปุ่มล็อกระหว่างส่ง ถ้าไม่สำเร็จคำตอบยังอยู่และกดซ้ำได้
+    const testNonce = {};
+    async function sendTest(kind, body) {
+      const btn = document.getElementById(`${kind}-submit`), box = document.getElementById(`${kind}-missing`);
+      const label = btn.textContent, sid = App.studentId;
+      btn.disabled = true; btn.textContent = '⏳ กำลังส่งคำตอบ...'; btn.style.opacity = '.7';
+      const key = `${sid}|${kind}|${kind === 'post' ? (App.post.attempts || 0) : 0}`;
+      testNonce[key] = testNonce[key] || `${DEVICE_ID}-${Date.now()}`;
+      const d = await Online.call(Object.assign({ action: kind, sid, nonce: testNonce[key] }, body));
+      if (d.ok) { UISound.play('chime'); return d.state; }
+      if (btn.isConnected) {
+        btn.disabled = false; btn.textContent = label; btn.style.opacity = '';
+        box.textContent = '⚠️ ' + Online.message(d.code); box.classList.remove('hidden');
+      }
+      return null;
+    }
+
+    // ==================== 4. STUDENT PROFILE & PERSISTENCE (PDPA) ====================
+    function getAllRecords() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { return []; }
+    }
+
+    function syncCurrentStudentRecord() {
+      if (!App.studentId) return;
+      const list = getAllRecords();
+      const rec = {
+        studentId: App.studentId,
+        group: App.group,
+        preDone: App.pre.done,
+        preScore: App.pre.score,
+        preM1: App.pre.m1Wrong,
+        preM2: App.pre.m2Wrong,
+        p1Done: App.completed.part1,
+        p2Done: App.completed.part2,
+        p3Done: App.completed.part3,
+        postDone: App.post.done,
+        postScore: App.post.score,
+        postAttempts: App.post.done ? (App.post.attempts || 1) : 0,
+        postScore2: App.post.attempts === 2 ? App.post.score2 : null,
+        postWrong: App.post.wrong || [],
+        postM1: App.post.m1Wrong,
+        postM2: App.post.m2Wrong,
+        cerSelf: App.post.cerSelf || '-',
+        conveyorAns: App.post.conveyorAns || '-'
+      };
+      const idx = list.findIndex(r => r.studentId === App.studentId);
+      const old = idx >= 0 ? list[idx] : {};
+      ['part1', 'part2', 'part3'].forEach((k, i) => {
+        const key = `p${i + 1}Result`;
+        rec[key] = App.parts[k] ? App.parts[k].summary : (old[key] || '');
+        if (old[`p${i + 1}Done`]) rec[`p${i + 1}Done`] = true;
+      });
+      rec.parts = JSON.parse(JSON.stringify(App.parts));
+      ['part1', 'part2', 'part3'].forEach(k => { if (!App.parts[k] && old.parts && old.parts[k]) rec.parts[k] = old.parts[k]; });
+      const sc = computeStars({ pre: App.pre, post: App.post, parts: rec.parts, completed: { part1: rec.p1Done, part2: rec.p2Done, part3: rec.p3Done } });
+      rec.stars = sc.total;
+      rec.trophy = sc.trophy ? sc.trophy.name : '';
+      if (idx >= 0) list[idx] = rec; else list.push(rec);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); localStorage.setItem(CURRENT_KEY, App.studentId); } catch (e) {}
+      updateHomeBadges();
+    }
+
+    function saveStudentProfile() {
+      const room = document.getElementById('login-room').value;
+      const no = document.getElementById('login-no').value;
+      const grpVal = document.getElementById('login-group').value;
+      const fb = document.getElementById('login-feedback');
+      const code = makeStudentCode(room, no, grpVal);
+      if (!code) {
+        fb.textContent = '⚠️ กรุณากรอกห้อง (เช่น 6/1) และเลขที่ (เช่น 05) ให้ครบก่อนครับ';
+        fb.className = 'text-xs text-rose-600 font-bold';
+        fb.classList.remove('hidden');
+        return;
+      }
+      if (App.studentId !== code) restoreStudent(code);
+      App.studentId = code;
+      App.group = grpVal;
+      document.getElementById('hdr-student-pill').textContent = `👤 ${App.studentId} · ${App.group}`;
+      fb.textContent = '⏳ กำลังเชื่อมต่อระบบ...';
+      fb.className = 'text-sm text-slate-600 font-bold';
+      fb.classList.remove('hidden');
+      syncCurrentStudentRecord();
+      updateHomeBadges();
+      Online.badge();
+      Online.login().then(d => {
+        if (App.studentId !== code) return;
+        fb.textContent = d.ok ? `✅ รหัสของคุณคือ ${code} เริ่มภารกิจได้เลย!` : `⚠️ รหัส ${code} · ${['ROOM', 'BAD_CODE', 'NO_API'].includes(d.code) ? Online.message(d.code) : 'ยังต่อเน็ตไม่ได้ ทำตอนที่ 1–3 ได้ก่อน ผลจะส่งเองเมื่อมีเน็ต'}`;
+        fb.className = `text-sm font-bold ${d.ok ? 'text-emerald-700' : 'text-amber-700'}`;
+        Online.flush();
+      });
+    }
+
+    // โหลดความก้าวหน้าเดิมของรหัสนี้ (ถ้ามี)
+    function restoreStudent(code) {
+      const rec = getAllRecords().find(r => r.studentId === code);
+      App.studentId = code;
+      if (!rec) {
+        App.pre = { done: false, score: 0, m1Wrong: false, m2Wrong: false, openAns: '' };
+        App.post = { done: false, score: 0, m1Wrong: false, m2Wrong: false, conveyorAns: '', cerSelf: '' };
+        App.completed = { part1: false, part2: false, part3: false };
+        App.parts = { part1: null, part2: null, part3: null };
+        return;
+      }
+      App.group = rec.group || App.group;
+      App.pre = { done: Boolean(rec.preDone), score: rec.preScore || 0, m1Wrong: Boolean(rec.preM1), m2Wrong: Boolean(rec.preM2), openAns: '' };
+      App.post = { done: Boolean(rec.postDone), score: rec.postScore || 0, m1Wrong: Boolean(rec.postM1), m2Wrong: Boolean(rec.postM2), conveyorAns: rec.conveyorAns === '-' ? '' : (rec.conveyorAns || ''), cerSelf: rec.cerSelf === '-' ? '' : (rec.cerSelf || ''), attempts: rec.postDone ? (rec.postAttempts || 1) : 0, score2: rec.postAttempts === 2 ? (rec.postScore2 || 0) : null, wrong: rec.postWrong || [], retry: false };
+      App.completed = { part1: Boolean(rec.p1Done), part2: Boolean(rec.p2Done), part3: Boolean(rec.p3Done) };
+      App.parts = Object.assign({ part1: null, part2: null, part3: null }, rec.parts || {});
+    }
+
+    function updateHomeBadges() {
+      const sc = computeStars();
+      const hs = document.getElementById('hdr-stars');
+      if (hs) hs.textContent = `⭐ ${sc.total}/20` + (sc.trophy ? ' ' + sc.trophy.icon : '');
+      const done = { pre: App.pre.done, p1: App.completed.part1, p2: App.completed.part2, p3: App.completed.part3, post: App.post.done };
+      const starKey = { pre: 'pre', p1: 'part1', p2: 'part2', p3: 'part3', post: 'post' };
+      const order = ['pre', 'p1', 'p2', 'p3', 'post'];
+      const next = order.find(k => !done[k]);
+      let n = 0;
+      order.forEach(k => {
+        const card = document.getElementById(`hx-st-${k}`);
+        if (!card) return;
+        const btn = document.getElementById(`hx-btn-${k}`);
+        const status = document.getElementById(`hx-status-${k}`);
+        const stars = document.getElementById(`hx-stars-${k}`);
+        if (done[k]) n++;
+        card.classList.toggle('done', Boolean(done[k]));
+        card.classList.toggle('now', k === next);
+        if (k === next) {
+          btn.className = 'btn-gold';
+          btn.style.cssText = '';
+          status.innerHTML = '<span style="color:#B45309">⭐ ขั้นถัดไป</span>';
+        } else {
+          btn.className = 'btn-3d';
+          btn.style.cssText = `background:${card.dataset.g};box-shadow:0 6px 0 ${card.dataset.s},0 10px 18px rgba(15,23,42,.16),inset 0 2px 0 rgba(255,255,255,.55)`;
+          status.innerHTML = done[k] ? '<span style="color:#15803D">✅ ผ่านแล้ว</span>' : '<span>พร้อมใช้งาน</span>';
+        }
+        const got = sc.st[starKey[k]], mx = STAR_MAX[starKey[k]];
+        let note = '';
+        if (done[k] && got === 0 && k !== 'pre' && k !== 'post') note = ' <span style="font-size:12px;color:#64748B;font-weight:600">(กด “ส่งผลเข้าระบบ” ในตอนนี้เพื่อรับดาว)</span>';
+        stars.innerHTML = `⭐ ${got}/${mx} ดาว${note}`;
+      });
+      const pt = document.getElementById('hx-prog-text');
+      if (pt) pt.textContent = `${n} / 5 ด่าน`;
+      const pb = document.getElementById('hx-prog-bar');
+      if (pb) pb.style.width = `${Math.max(4, n * 20)}%`;
+    }
+
+    function openGlossary() { document.getElementById('glossary-modal').classList.remove('hidden'); }
+    function closeGlossary() { document.getElementById('glossary-modal').classList.add('hidden'); }
+
+    // ==================== 5. PRE-TEST & POST-TEST ENGINE ====================
+    // แบบทดสอบก่อนเรียน: ใช้ความรู้เดิม (พันธะเคมี แรงยึดเหนี่ยว สภาพขั้ว) ไม่ใช้คำว่าโคพอลิเมอร์
+    // วัดแนวคิดเดียวกับแบบทดสอบหลังเรียนข้อต่อข้อ: ข้อ 1–2 = ผสมกัน vs ต่อเป็นสายเดียว (m1) · ข้อ 3–4 = ผลของการจัดเรียง (m2)
+    const PRE_ITEMS = [
+      {
+        tag: 'ข้อที่ 1 · ปนกัน หรือ ต่อเป็นเส้นเดียวกัน',
+        contextHtml: `
+          <p class="text-sm sm:text-base text-slate-700 font-medium mb-2">ใช้ลูกปัดสีน้ำเงิน 🔵 และสีส้ม 🟠 จำนวนเท่ากัน มาทำเป็นเส้น 2 วิธี:</p>
+          <ul class="space-y-2 text-sm sm:text-base text-slate-800 bg-white rounded-xl p-3.5 border border-slate-200">
+            <li><strong class="text-sky-800">• วิธีที่ 1:</strong> ร้อยแยกสีเป็นคนละเส้น <span class="whitespace-nowrap tracking-tight">🔵—🔵—🔵—🔵</span> กับ <span class="whitespace-nowrap tracking-tight">🟠—🟠—🟠—🟠</span> แล้วนำมาพันปนกัน</li>
+            <li><strong class="text-sky-800">• วิธีที่ 2:</strong> ร้อยทั้งสองสีไว้ในเส้นเดียวกัน <span class="whitespace-nowrap tracking-tight">🔵—🟠—🔵—🟠—🔵—🟠</span></li>
+          </ul>
+        `,
+        partA: 'ส่วน ก. เมื่อดึงแรงๆ วิธีใดที่ลูกปัดสีน้ำเงินกับสีส้มแยกจากกันได้ยากกว่า ?',
+        t1: ['1. วิธีที่ 1', '2. วิธีที่ 2', '3. ยากเท่ากันทั้งสองวิธี'],
+        t2: ['(ก) เส้นที่พันปนกันยึดกันแน่นเหมือนเป็นเส้นเดียว', '(ข) ลูกปัดทั้งสองสีต่อกันอยู่ในเส้นเดียวกัน', '(ค) ใช้ลูกปัดจำนวนเท่ากัน จึงแยกยากเท่ากัน'],
+      },
+      {
+        tag: 'ข้อที่ 2 · การหลอมพลาสติกรวมกัน',
+        contextHtml: `
+          <p class="text-sm sm:text-base text-slate-700 font-medium mb-2">พลาสติกประกอบด้วยโมเลกุลสายยาวที่เรียกว่า “พอลิเมอร์” อะตอมภายในสายยึดกันด้วยพันธะโควาเลนต์ ส่วนระหว่างสายยึดกันด้วยแรงยึดเหนี่ยวระหว่างโมเลกุล</p>
+          <p class="text-sm sm:text-base text-slate-700 font-medium mb-2">นำเม็ดพลาสติก 2 ชนิดมาหลอมรวมกัน แล้วปล่อยให้เย็นเป็นชิ้นเดียว โดย<strong>ไม่เกิดปฏิกิริยาเคมี</strong></p>
+        `,
+        partA: 'ส่วน ก. สายโมเลกุลของพลาสติกทั้ง 2 ชนิดในชิ้นงานนี้เป็นอย่างไร ?',
+        t1: ['1. ยังเป็นคนละสาย เพียงปนอยู่ด้วยกัน', '2. ต่อกันกลายเป็นสายเดียวกัน', '3. ขาดออกเป็นโมเลกุลเล็กๆ ทั้งหมด'],
+        t2: ['(ก) การหลอมไม่ได้สร้างพันธะโควาเลนต์ใหม่ระหว่างสาย', '(ข) ความร้อนทำให้เกิดพันธะโควาเลนต์ใหม่เสมอ', '(ค) เมื่ออยู่ในชิ้นงานเดียวกัน ก็ต้องเป็นสายเดียวกัน'],
+      },
+      {
+        tag: 'ข้อที่ 3 · ของเท่ากัน แต่เรียงต่างกัน',
+        contextHtml: `
+          <p class="text-sm sm:text-base text-slate-700 font-medium mb-2">ต่อ<strong>ลวดเสียบกระดาษ 5 ตัว</strong> (🔵 แข็ง ไม่ยืด) กับ<strong>ยางวง 5 เส้น</strong> (🟠 ยืดได้) ให้เป็นเส้นเดียว 2 แบบ แล้วดึงด้วยแรงเท่ากัน:</p>
+          <ul class="space-y-2 text-sm sm:text-base text-slate-800 bg-white rounded-xl p-3.5 border border-slate-200">
+            <li><strong class="text-sky-800">• เส้นที่ 1:</strong> <span class="whitespace-nowrap tracking-tight">🔵—🟠—🔵—🟠—🔵—🟠—🔵—🟠—🔵—🟠</span></li>
+            <li><strong class="text-sky-800">• เส้นที่ 2:</strong> <span class="whitespace-nowrap tracking-tight">🔵—🔵—🔵—🔵—🔵—🟠—🟠—🟠—🟠—🟠</span></li>
+          </ul>
+        `,
+        partA: 'ส่วน ก. ลักษณะการยืดของเส้นทั้งสองเป็นอย่างไร ?',
+        t1: ['1. ยืดเหมือนกันทุกตำแหน่ง', '2. ตำแหน่งที่ยืดแตกต่างกัน', '3. ไม่ยืดทั้งสองเส้น'],
+        t2: ['(ก) ใช้ของชนิดเดียวกันจำนวนเท่ากัน ผลจึงต้องเหมือนกัน', '(ข) ยางวงอยู่คนละตำแหน่งกัน ส่วนที่ยืดจึงอยู่ต่างกัน', '(ค) ลวดเสียบกระดาษทำให้ยางวงยืดไม่ได้'],
+      },
+      {
+        tag: 'ข้อที่ 4 · เลือกการเรียงให้เหมาะกับงาน',
+        contextHtml: `
+          <p class="text-sm sm:text-base text-slate-700 font-medium mb-2">ใช้เส้น 2 แบบจากข้อที่ 3 กับงานต่อไปนี้:</p>
+          <ul class="space-y-2 text-sm sm:text-base text-slate-800 bg-white rounded-xl p-3.5 border border-slate-200">
+            <li><strong class="text-sky-800">• งาน A:</strong> สายรัดที่ต้องยืดได้ <strong>กระจายทั่วทั้งเส้น</strong></li>
+            <li><strong class="text-sky-800">• งาน B:</strong> สายที่ <strong>ครึ่งหนึ่งแข็งไว้จับ</strong> และ <strong>อีกครึ่งหนึ่งยืดได้</strong></li>
+          </ul>
+        `,
+        partA: 'ส่วน ก. ควรเลือกเส้นแบบใดให้แต่ละงาน ?',
+        t1: ['1. ใช้เส้นที่ 1 ทั้งสองงาน', '2. ใช้เส้นที่ 2 ทั้งสองงาน', '3. งาน A ใช้เส้นที่ 1 · งาน B ใช้เส้นที่ 2', '4. งาน A ใช้เส้นที่ 2 · งาน B ใช้เส้นที่ 1'],
+        t2: ['(ก) ใช้ของจำนวนเท่ากัน จึงใช้แทนกันได้ทุกงาน', '(ข) การเรียงต่างกันให้ผลต่างกัน จึงต้องเลือกให้ตรงกับงาน', '(ค) เส้นที่แยกเป็นสองครึ่งดีกว่าเสมอ'],
+      }
+    ];
+
+    const QUIZ_ITEMS = [
+      {
+        tag: 'ข้อที่ 1 · การหลอมผสม vs. การสังเคราะห์โคพอลิเมอร์',
+        contextHtml: `
+          <p class="text-sm text-slate-700 font-medium mb-2">พิจารณากระบวนการผลิตพอลิเมอร์ทั้ง 2 วิธีต่อไปนี้:</p>
+          <ul class="space-y-1.5 text-sm text-slate-800 bg-white rounded-xl p-3.5 border border-slate-200">
+            <li><strong class="text-sky-800">• วิธีที่ 1:</strong> นำเม็ดพลาสติกพอลิเมอร์ A และพอลิเมอร์ B มาหลอมเหลวรวมกันแล้วขึ้นรูปใหม่</li>
+            <li><strong class="text-sky-800">• วิธีที่ 2:</strong> นำมอนอเมอร์ A และมอนอเมอร์ B มาทำปฏิกิริยาพอลิเมอไรเซชันร่วมกัน</li>
+          </ul>
+        `,
+        partA: 'ส่วน ก. วิธีใดทำให้ได้ “โคพอลิเมอร์” ?',
+        t1: ['1. วิธีที่ 1 เท่านั้น', '2. วิธีที่ 2 เท่านั้น', '3. ทั้งสองวิธี', '4. ไม่ได้ทั้งสองวิธี'],
+        t2: ['(ก) โคพอลิเมอร์คือการหลอมรวมโฮโมพอลิเมอร์ 2 ชนิดเข้าด้วยกัน', '(ข) ต้องเชื่อมมอนอเมอร์ตั้งแต่ 2 ชนิดขึ้นไปด้วยพันธะเคมีในสายโซ่เดียวกัน', '(ค) ทั้งสองวิธีมีสาร A และสาร B อยู่ด้วยกันเหมือนกัน'],
+      },
+      {
+        tag: 'ข้อที่ 2 · โครงสร้างระดับโมเลกุล',
+        contextHtml: `
+          <p class="text-sm text-slate-700 font-medium mb-2">พิจารณาแบบจำลองโครงสร้างสายโซ่พอลิเมอร์ทั้ง 3 แบบต่อไปนี้:</p>
+          <ul class="space-y-2 text-sm text-slate-800 bg-white rounded-xl p-3.5 border border-slate-200">
+            <li><strong class="text-sky-800">• แบบที่ 1:</strong> <span class="font-mono bg-slate-100 px-2 py-0.5 rounded mx-1">—●—●—●—</span> ปะปนอยู่กับ <span class="font-mono bg-slate-100 px-2 py-0.5 rounded mx-1">—▲—▲—▲—</span> ในชิ้นงานเดียวกัน</li>
+            <li><strong class="text-sky-800">• แบบที่ 2:</strong> <span class="font-mono bg-slate-100 px-2 py-0.5 rounded mx-1">—●—▲—●—▲—</span> (เชื่อมต่อกันในสายโซ่เดียว)</li>
+            <li><strong class="text-sky-800">• แบบที่ 3:</strong> <span class="font-mono bg-slate-100 px-2 py-0.5 rounded mx-1">—●—●—●—▲—▲—▲—</span> (เชื่อมต่อกันในสายโซ่เดียว)</li>
+          </ul>
+        `,
+        partA: 'ส่วน ก. แบบจำลองโครงสร้างใด “ไม่ใช่” โคพอลิเมอร์ ?',
+        t1: ['1. แบบที่ 1', '2. แบบที่ 2', '3. แบบที่ 3', '4. เป็นโคพอลิเมอร์ทั้งหมด'],
+        t2: ['(ก) สายโซ่ ● และ ▲ แยกสายกัน ไม่ได้เชื่อมต่อกันด้วยพันธะเคมีเป็นสายโซ่เดียว', '(ข) โคพอลิเมอร์ต้องเรียงสลับกันทีละหน่วยเท่านั้น', '(ค) ทุกแบบมี ● และ ▲ ผสมอยู่ในชิ้นงานเดียวกัน'],
+      },
+      {
+        tag: 'ข้อที่ 3 · ผลของการจัดเรียงตัวเมื่อสัดส่วนเท่ากัน',
+        contextHtml: `
+          <p class="text-sm text-slate-700 font-medium mb-2">กำหนดให้มอนอเมอร์ <strong>X (แข็ง)</strong> และ <strong>Y (ยืดหยุ่น)</strong> มีสัดส่วน <strong>50 : 50 เท่ากัน</strong> แต่นำมาสังเคราะห์ต่างรูปแบบกันดังนี้:</p>
+          <ul class="space-y-1.5 text-sm text-slate-800 bg-white rounded-xl p-3.5 border border-slate-200">
+            <li><strong class="text-sky-800">• วัสดุที่ 1:</strong> จัดเรียงตัวแบบสลับ <span class="font-mono bg-slate-100 px-2 py-0.5 rounded ml-1">—X—Y—X—Y—</span></li>
+            <li><strong class="text-sky-800">• วัสดุที่ 2:</strong> จัดเรียงตัวแบบบล็อก <span class="font-mono bg-slate-100 px-2 py-0.5 rounded ml-1">—X—X—Y—Y—</span></li>
+          </ul>
+        `,
+        partA: 'ส่วน ก. สมบัติทางกายภาพของวัสดุทั้งสองชนิดนี้จะเป็นอย่างไร ?',
+        t1: ['1. มีสมบัติเหมือนกันทุกประการ', '2. มีสมบัติแตกต่างกันอย่างชัดเจน', '3. วัสดุที่ 1 แข็งเหมือนโฮโมพอลิเมอร์ X เท่านั้น'],
+        t2: ['(ก) เพราะใช้มอนอเมอร์ชนิดและสัดส่วน 50:50 เท่ากัน สมบัติจึงต้องเท่ากัน', '(ข) แบบสลับให้สมบัติเฉลี่ยสม่ำเสมอ ส่วนแบบบล็อกคงสมบัติเด่นของแต่ละช่วงไว้ได้ชัดเจนกว่า', '(ค) แบบสลับแข็งแรงกว่าแบบบล็อกเสมอ'],
+      },
+      {
+        tag: 'ข้อที่ 4 · การเลือกใช้ในสถานการณ์ที่แตกต่างกัน',
+        contextHtml: `
+          <p class="text-sm text-slate-700 font-medium mb-2">พิจารณาเงื่อนไขการใช้งานของผลิตภัณฑ์ทั้ง 2 ชนิดต่อไปนี้:</p>
+          <ul class="space-y-1.5 text-sm text-slate-800 bg-white rounded-xl p-3.5 border border-slate-200">
+            <li><strong class="text-sky-800">• งาน A (หน้ายางรถยนต์):</strong> ต้องการความทนทานและสึกหรอ <strong>สม่ำเสมอเท่ากันตลอดทั้งวงล้อ</strong></li>
+            <li><strong class="text-sky-800">• งาน B (พื้นรองเท้ากีฬา):</strong> ต้องการ <strong>ส่วนแข็งคงรูปรับน้ำหนัก</strong> และ <strong>ส่วนยืดหยุ่นซับแรงกระแทก</strong> ในชิ้นเดียว</li>
+          </ul>
+          <p class="text-sm text-slate-700 font-medium mt-3 mb-1.5">รูปแบบการจัดเรียงที่ให้เลือก (X = แข็ง, Y = ยืดหยุ่น):</p>
+          <ul class="space-y-1.5 text-sm text-slate-800 bg-white rounded-xl p-3.5 border border-slate-200">
+            <li><strong class="text-sky-800">• แบบสุ่ม:</strong> X และ Y กระจายทั่วสายโซ่ ไม่มีลำดับแน่นอน <span class="font-mono bg-slate-100 px-2 py-0.5 rounded ml-1 whitespace-nowrap">—X—Y—Y—X—X—Y—X—Y—</span></li>
+            <li><strong class="text-sky-800">• แบบบล็อก:</strong> X และ Y แยกเป็นช่วงยาว <span class="font-mono bg-slate-100 px-2 py-0.5 rounded ml-1 whitespace-nowrap">—X—X—X—X—Y—Y—Y—Y—</span></li>
+          </ul>
+        `,
+        partA: 'ส่วน ก. ควรเลือกใช้โคพอลิเมอร์รูปแบบใดให้เหมาะสมกับแต่ละงาน ?',
+        t1: ['1. ใช้แบบสุ่มทั้งสองงาน', '2. ใช้แบบบล็อกทั้งสองงาน', '3. งาน A ใช้แบบสุ่ม · งาน B ใช้แบบบล็อก', '4. งาน A ใช้แบบบล็อก · งาน B ใช้แบบสุ่ม'],
+        t2: ['(ก) โคพอลิเมอร์รูปแบบเดียวสามารถใช้แทนกันได้กับทุกงาน', '(ข) ต้องเลือกรูปแบบการจัดเรียงตัวให้สอดคล้องกับเงื่อนไขสมบัติที่งานต้องการ', '(ค) แบบบล็อกสึกหรอสม่ำเสมอได้ดีกว่าแบบสุ่ม'],
+      }
+    ];
+
+    // หัวข้อคำถาม: ตัวเลขข้อขนาดใหญ่
+    function quizHead(no, title, numCls) {
+      return `<div class="flex items-center gap-3 pb-3 border-b-2 border-slate-200">
+        <span class="${numCls} text-white rounded-2xl w-14 h-14 shrink-0 flex items-center justify-center font-heading font-bold text-3xl shadow-sm">${no}</span>
+        <div class="leading-tight"><p class="text-xs sm:text-sm font-heading font-bold text-slate-500">ข้อที่ ${no}</p><p class="text-lg sm:text-xl font-heading font-bold text-slate-900">${title}</p></div>
+      </div>`;
+    }
+
+    function buildQuizCardsHTML(prefix, accent) {
+      const badgeCls = accent === 'sky' ? 'bg-sky-100 text-sky-900' : 'bg-emerald-100 text-emerald-900';
+      const partLabelCls = accent === 'sky' ? 'text-sky-900' : 'text-emerald-900';
+      const radioCls = accent === 'sky' ? 'accent-sky-600' : 'accent-emerald-600';
+
+      const numCls = accent === 'sky' ? 'bg-sky-600' : 'bg-emerald-600';
+      return (prefix === 'pre' ? PRE_ITEMS : QUIZ_ITEMS).map((item, idx) => `
+        <div class="rounded-2xl border-2 border-slate-200 p-4 sm:p-5 space-y-3.5 bg-slate-50/60">
+          ${quizHead(idx + 1, item.tag.split(' · ').slice(1).join(' · '), numCls)}
+          <div>${item.contextHtml}</div>
+
+          <div class="pt-1 space-y-2">
+            <p class="text-sm sm:text-base font-heading font-bold text-slate-900">${item.partA}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${item.t1.map((opt, i) => `
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-200 hover:border-slate-400 cursor-pointer text-sm transition">
+                  <input type="radio" name="${prefix}-t1-${idx}" value="${i}" class="${radioCls} shrink-0"/>
+                  <span>${opt}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-200/80 space-y-2">
+            <p class="text-sm font-heading font-bold ${partLabelCls}">ส่วน ข. เหตุผลที่เลือกคำตอบข้างต้น:</p>
+            <div class="space-y-2">
+              ${item.t2.map((opt, i) => `
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200 hover:border-slate-400 cursor-pointer text-sm transition">
+                  <input type="radio" name="${prefix}-t2-${idx}" value="${i}" class="${radioCls} mt-1 shrink-0"/>
+                  <span class="leading-relaxed">${opt}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== กติกาการสอบ: Pre 1 ครั้ง · Post 2 ครั้ง (ครั้งที่ 1 = คะแนนจริง) ====================
+    const REVIEW_PART = ['part1', 'part1', 'part2', 'part3'];
+    const PART_LABEL = { part1: 'ตอนที่ 1', part2: 'ตอนที่ 2', part3: 'ตอนที่ 3' };
+
+    function needCodeHTML() {
+      return `<div class="rounded-2xl border-2 border-amber-300 bg-amber-50 p-6 text-center space-y-3">
+        <div class="text-4xl">🪪</div>
+        <h3 class="font-heading font-bold text-xl text-slate-900">รับรหัสประจำตัวก่อนเริ่มทำแบบทดสอบ</h3>
+        <p class="text-base text-slate-700">กรอกห้อง เลขที่ และกลุ่มที่หน้าหลัก เพื่อให้ระบบบันทึกคะแนนของคุณได้</p>
+        <button onclick="switchView('home')" class="btn-gold" style="max-width:320px;margin:0 auto">ไปรับรหัสที่หน้าหลัก →</button>
+      </div>`;
+    }
+
+    // ตรวจว่าตอบครบทั้งส่วน ก และ ข ทุกข้อ ก่อนส่ง
+    function checkAllAnswered(prefix, items) {
+      const missing = [];
+      items.forEach((_, i) => { if (!document.querySelector(`input[name="${prefix}-t1-${i}"]:checked`) || !document.querySelector(`input[name="${prefix}-t2-${i}"]:checked`)) missing.push(i); });
+      const box = document.getElementById(`${prefix}-missing`);
+      if (!missing.length) { box.classList.add('hidden'); return true; }
+      box.textContent = `⚠️ ยังตอบไม่ครบ: ข้อที่ ${missing.map(i => i + 1).join(', ')} (ต้องตอบทั้งส่วน ก และส่วน ข)`;
+      box.classList.remove('hidden');
+      const el = document.querySelector(`input[name="${prefix}-t1-${missing[0]}"]`);
+      if (el) el.closest('.rounded-2xl').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return false;
+    }
+
+    function startPostRetry() {
+      if (!App.post.done || App.post.attempts !== 1 || App.post.score >= QUIZ_ITEMS.length) return;
+      App.post.retry = true;
+      renderPosttest();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function buildPostReviewHTML() {
+      const wrong = App.post.wrong || [], used = App.post.attempts || 1;
+      const best = Math.max(App.post.score, App.post.score2 || 0);
+      if (best >= QUIZ_ITEMS.length) return '<p class="text-base font-heading font-bold text-emerald-800">🌟 ผ่านครบทั้ง 4 ข้อแล้ว</p>';
+      const rows = wrong.map(i => `<li class="flex flex-wrap items-center justify-between gap-2 bg-white border border-amber-200 rounded-xl px-3.5 py-2.5"><span class="text-sm sm:text-base"><strong>ข้อที่ ${i + 1}</strong> ${QUIZ_ITEMS[i].tag.split(' · ').slice(1).join(' · ')}</span><button onclick="switchView('${REVIEW_PART[i]}')" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-heading font-bold text-sm cursor-pointer">ทบทวน${PART_LABEL[REVIEW_PART[i]]}</button></li>`).join('');
+      const list = rows ? `<ul class="space-y-2">${rows}</ul>` : '';
+      if (used === 1) return `<div class="text-left max-w-2xl mx-auto rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 space-y-3 no-print">
+          <p class="font-heading font-bold text-lg text-amber-950">🎯 ข้อที่ยังไม่ผ่าน</p>${list}
+          <p class="text-sm sm:text-base text-slate-700">คุณแก้ตัวได้อีก <strong>1 ครั้ง</strong> ทบทวนก่อนแล้วค่อยกลับมาทำ ดาวนับจากครั้งที่ดีที่สุด</p>
+          <button onclick="startPostRetry()" class="btn-gold">ทำครั้งที่ 2 →</button></div>`;
+      return `<div class="text-left max-w-2xl mx-auto rounded-2xl border-2 border-sky-200 bg-sky-50 p-4 space-y-3 no-print">
+          <p class="font-heading font-bold text-lg text-sky-950">📚 ทำครบ 2 ครั้งแล้ว ทบทวนเพิ่มเติมได้</p>${list}</div>`;
+    }
+
+    function renderPretest() {
+      const box = document.getElementById('pretest-container');
+      if (!App.studentId) { box.innerHTML = needCodeHTML(); return; }
+      if (App.pre.done) {
+        box.innerHTML = `
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-6 text-center space-y-3">
+            <div class="text-4xl">✅</div>
+            <h3 class="font-heading font-bold text-xl text-slate-900">บันทึกผลแบบทดสอบก่อนเรียนเรียบร้อยแล้ว</h3>
+            <p class="text-base text-slate-700">คะแนนก่อนเรียนของคุณ: <strong class="text-sky-700 text-xl">${App.pre.score} / 4 คะแนน</strong></p>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button onclick="switchView('part1')" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-heading font-bold text-sm cursor-pointer">ไปตอนที่ 1: พอลิเมอร์ผสม vs. โคพอลิเมอร์ →</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 flex items-start gap-3 text-amber-950">
+          <span class="text-2xl shrink-0">💡</span>
+          <p class="text-sm sm:text-base leading-relaxed"><strong>ยังไม่ต้องรู้เรื่องโคพอลิเมอร์ก็ทำได้</strong> ใช้ความรู้เดิมและการสังเกตของคุณ ตอบตามที่คิดจริง ทำครบได้ ⭐ 1 ดวง ไม่ว่าจะตอบถูกหรือผิด <strong>ทำได้ครั้งเดียว</strong> ตรวจให้ครบทุกข้อก่อนส่ง</p>
+        </div>` + buildQuizCardsHTML('pre', 'sky') + `
+        <div class="rounded-2xl border-2 border-slate-200 p-4 sm:p-5 space-y-2.5 bg-slate-50/60">
+          ${quizHead(5, 'ลองอธิบายสั้นๆ', 'bg-amber-500')}
+          <p class="text-sm sm:text-base font-heading font-bold text-slate-900 leading-relaxed">
+            ยางบางชนิดแช่ในน้ำมันเครื่องแล้วบวมพอง แต่แช่ในน้ำแล้วแทบไม่บวม คุณคิดว่าเป็นเพราะเหตุใด?
+          </p>
+          <textarea id="pre-open" rows="2" placeholder="ลองนึกถึงเรื่องสารมีขั้วและสารไม่มีขั้ว แล้วพิมพ์ตามที่คิด..." class="w-full p-3 rounded-xl border-2 border-slate-300 text-sm bg-white focus:border-sky-500 focus:outline-none"></textarea>
+        </div>
+        <p id="pre-missing" class="hidden rounded-xl border-2 border-rose-300 bg-rose-50 text-rose-800 font-bold text-sm sm:text-base px-4 py-3"></p>
+        <button id="pre-submit" onclick="submitPretest()" class="w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-heading font-bold text-base cursor-pointer">บันทึกผลแบบทดสอบก่อนเรียน →</button>
+      `;
+    }
+
+    async function submitPretest() {
+      if (App.pre.done || !checkAllAnswered('pre', PRE_ITEMS)) return;
+      const st = await sendTest('pre', { answers: readAnswers('pre', PRE_ITEMS), open: (document.getElementById('pre-open').value || '').trim() });
+      if (st) applyServerState(st);
+    }
+
+    function renderPosttest() {
+      const box = document.getElementById('posttest-container');
+      if (!App.studentId) { box.innerHTML = needCodeHTML(); return; }
+      if (App.post.done && !App.post.retry) {
+        const diff = App.post.score - App.pre.score;
+        box.innerHTML = `
+          <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-6 text-center space-y-4">
+            <div class="text-4xl">🎉</div>
+            <h3 class="font-heading font-bold text-2xl text-emerald-900">ส่งแบบทดสอบหลังเรียน & Exit Ticket สำเร็จ!</h3>
+            <div class="grid grid-cols-2 ${App.post.attempts === 2 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-3 max-w-2xl mx-auto">
+              <div class="bg-white p-3 rounded-2xl border border-slate-200"><p class="text-xs text-slate-500">ก่อนเรียน (Pre)</p><p class="text-2xl font-heading font-bold text-slate-700">${App.pre.done ? App.pre.score : '-'} / 4</p></div>
+              <div class="bg-white p-3 rounded-2xl border border-emerald-300"><p class="text-xs text-emerald-700 font-bold">Post ครั้งที่ 1 (จริง)</p><p class="text-2xl font-heading font-bold text-emerald-600">${App.post.score} / 4</p></div>
+              ${App.post.attempts === 2 ? `<div class="bg-white p-3 rounded-2xl border border-amber-300"><p class="text-xs text-amber-700 font-bold">Post ครั้งที่ 2</p><p class="text-2xl font-heading font-bold text-amber-600">${App.post.score2} / 4</p></div>` : ''}
+              <div class="bg-white p-3 rounded-2xl border border-sky-200"><p class="text-xs text-sky-700 font-bold">พัฒนาการ</p><p class="text-2xl font-heading font-bold text-sky-600">${App.pre.done ? (diff >= 0 ? '+' + diff : diff) : '-'}</p></div>
+            </div>
+            ${buildPostReviewHTML()}
+            <p class="text-sm text-slate-700">ประเมินตนเองการอธิบาย: <strong>${App.post.cerSelf || '-'}</strong> | คำตอบสายพานลำเลียง: <strong id="post-conveyor-echo"></strong></p>
+            ${buildTrophyHTML()}
+            <div class="flex flex-wrap justify-center gap-3 pt-2 no-print">
+              <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-sky-600 text-white font-heading font-bold text-sm cursor-pointer">🖨️ พิมพ์ใบสรุปผล PDF</button>
+              <button onclick="switchView('home')" class="px-5 py-2.5 rounded-xl bg-slate-800 text-white font-heading font-bold text-sm cursor-pointer">🏠 กลับหน้าหลัก</button>
+            </div>
+          </div>`;
+        document.getElementById('post-conveyor-echo').textContent = App.post.conveyorAns || '-';
+        return;
+      }
+
+      const second = Boolean(App.post.retry);
+      const showExit = !second || !App.post.conveyorAns;
+      box.innerHTML = `
+        <div class="rounded-2xl border-2 ${second ? 'border-amber-300 bg-amber-50 text-amber-950' : 'border-emerald-300 bg-emerald-50 text-emerald-950'} p-4 flex items-start gap-3">
+          <span class="text-2xl shrink-0">${second ? '🔁' : '📝'}</span>
+          <p class="text-sm sm:text-base leading-relaxed">${second ? '<strong>ครั้งที่ 2 (ครั้งสุดท้าย)</strong> คะแนนจริงยังเป็นครั้งที่ 1 ส่วนดาวนับจากครั้งที่ดีที่สุด' : '<strong>ทำได้ 2 ครั้ง</strong> ครั้งที่ 1 เป็นคะแนนจริง ครั้งที่ 2 เป็นโอกาสแก้ตัวเพื่อเก็บดาวเพิ่ม'}</p>
+        </div>` + buildQuizCardsHTML('post', 'emerald') + `
+        <div class="${showExit ? '' : 'hidden '}rounded-2xl border-2 border-emerald-200 p-4 sm:p-5 space-y-4 bg-emerald-50/40">
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-heading font-bold">Exit Ticket · สถานการณ์ใหม่ & ประเมินตนเอง</span>
+          <div>
+            <p class="text-sm sm:text-base font-heading font-bold text-slate-900 mb-1.5 leading-relaxed">
+              1) หากต้องการออกแบบ “สายพานลำเลียง” ที่ต้องทนแรงดึงและยืดหยุ่นสม่ำเสมอเท่ากันตลอดทั้งเส้น ควรเลือกโคพอลิเมอร์แบบใด และเพราะเหตุใด?
+            </p>
+            <textarea id="post-conveyor" rows="2" placeholder="ระบุรูปแบบ (แบบสุ่ม / แบบบล็อก) พร้อมเหตุผลเชิงเปรียบเทียบ..." class="w-full p-3 rounded-xl border-2 border-slate-300 text-sm bg-white focus:border-emerald-500 focus:outline-none"></textarea>
+          </div>
+          <div>
+            <p class="text-sm sm:text-base font-heading font-bold text-slate-900 mb-2">2) ประเมินตนเองเทียบเกณฑ์รูบริกการอธิบาย (เลือกการจัดเรียง → ผลทดสอบ → เหตุผลจากโครงสร้าง) วันนี้:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3 text-xs">
+              <div class="p-3 rounded-xl bg-white border border-emerald-200 leading-relaxed">
+                <strong class="text-emerald-800">ระดับ 4 (ดีมาก):</strong> เลือกรูปแบบตรงโจทย์ อ้างอิงหลักฐานตัวเลขและผลในน้ำครบถ้วน อธิบายเหตุผลสนับสนุนรูปแบบที่เลือกพร้อมผลกระทบหากเปลี่ยนไปใช้อีกรูปแบบหนึ่งได้ชัดเจน และปรับแก้หลังรับข้อเสนอแนะ
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-sky-200 leading-relaxed">
+                <strong class="text-sky-800">ระดับ 3 (ดี):</strong> เลือกรูปแบบตรงโจทย์ อ้างอิงหลักฐานและอธิบายเหตุผลสนับสนุนรูปแบบที่เลือกได้ดี แต่การอธิบายผลกระทบหากเปลี่ยนไปใช้อีกรูปแบบหนึ่งหรือรายละเอียดบางจุดยังไม่ครบถ้วน
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-amber-200 leading-relaxed">
+                <strong class="text-amber-800">ระดับ 2 (พอใช้):</strong> เลือกรูปแบบได้ แต่ยังไม่อ้างอิงข้อมูลดิบจากการทดลองประกอบ หรืออธิบายเหตุผลได้เพียงด้านเดียวและต้องใช้การ์ดคำใบ้ช่วย
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-rose-200 leading-relaxed">
+                <strong class="text-rose-800">ระดับ 1 (ต้องพัฒนา):</strong> ยังเลือกรูปแบบไม่สอดคล้องกับเงื่อนไขโจทย์ และยังไม่สามารถเชื่อมโยงหลักฐานจากการทดลองหรืออธิบายเหตุผลได้
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs sm:text-sm">
+              ${['ระดับ 4 (ดีมาก)', 'ระดับ 3 (ดี)', 'ระดับ 2 (พอใช้)', 'ระดับ 1 (ต้องพัฒนา)'].map(lv => `
+                <label class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-300 cursor-pointer"><input type="radio" name="post-cer" value="${lv}" class="accent-emerald-600"/><span>${lv}</span></label>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+        <p id="post-missing" class="hidden rounded-xl border-2 border-rose-300 bg-rose-50 text-rose-800 font-bold text-sm sm:text-base px-4 py-3"></p>
+        <button id="post-submit" onclick="submitPosttest()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold text-base cursor-pointer">ส่งคำตอบหลังเรียน & บันทึกผล →</button>
+      `;
+    }
+
+    async function submitPosttest() {
+      if ((App.post.done && !App.post.retry) || !checkAllAnswered('post', QUIZ_ITEMS)) return;
+      const selfEl = document.querySelector('input[name="post-cer"]:checked');
+      const st = await sendTest('post', {
+        answers: readAnswers('post', QUIZ_ITEMS),
+        conveyor: (document.getElementById('post-conveyor').value || '').trim(),
+        self: selfEl ? selfEl.value : (App.post.retry ? '' : 'ไม่ได้ระบุ')
+      });
+      if (!st) return;
+      App.post.retry = false;
+      applyServerState(st);
+      if (App.currentView === 'posttest') { renderPosttest(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    }
+
+
+    // ==================== TROPHY SCREEN & CERTIFICATE ====================
+    const STAGE_LABELS = [['pre', 'Pre-test'], ['part1', 'ตอนที่ 1'], ['part2', 'ตอนที่ 2'], ['part3', 'ตอนที่ 3'], ['post', 'Post-test']];
+    function buildTrophyHTML() {
+      const sc = computeStars();
+      const rows = STAGE_LABELS.map(([k, l]) => `<div style="background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:8px 6px"><div style="font-size:12px;color:#64748B;font-weight:700">${l}</div><div class="font-heading" style="font-size:18px;font-weight:700;color:#92400E">⭐ ${sc.st[k]}/${STAR_MAX[k]}</div></div>`).join('');
+      if (!sc.trophy) {
+        const missing = [];
+        if (!App.pre.done) missing.push('Pre-test');
+        if (!App.completed.part1) missing.push('ตอนที่ 1');
+        if (!App.completed.part2) missing.push('ตอนที่ 2');
+        if (!App.completed.part3) missing.push('ตอนที่ 3');
+        return `<div class="hx-trophy" style="background:linear-gradient(135deg,#F8FAFC,#E2E8F0);border:2px dashed #94A3B8">
+          <div style="font-size:54px">🏆</div>
+          <h3 class="font-heading" style="font-size:22px;font-weight:700;margin:6px 0">อีกนิดเดียวก็พิชิตถ้วยรางวัลแล้ว!</h3>
+          <p style="color:#475569;font-size:15px;margin:0 0 12px">ทำให้ครบทุกด่านเพื่อรับถ้วย · ยังเหลือ: <b>${missing.join(' · ')}</b></p>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:620px;margin:0 auto">${rows}</div>
+          <p class="font-heading" style="margin:12px 0 0;font-size:18px;font-weight:700;color:#92400E">ดาวสะสมตอนนี้ ⭐ ${sc.total}/20</p></div>`;
+      }
+      const t = sc.trophy;
+      const conf = Array.from({ length: 28 }, (_, i) => `<span class="hx-conf" style="left:${(i * 37) % 100}%;background:${['#F59E0B', '#EC4899', '#22C55E', '#38BDF8', '#A78BFA'][i % 5]};animation-delay:${(i % 7) * 0.18}s"></span>`).join('');
+      const badges = sc.badges.length ? sc.badges.map(b => `<span style="display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid #E2E8F0;border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:700">${b.icon} ${b.name}</span>`).join(' ') : '<span style="font-size:13px;color:#64748B">ยังไม่มีป้ายพิเศษ</span>';
+      return `<div class="hx-trophy" style="background:${t.bg};border:3px solid ${t.ring}">${conf}
+        <div class="cup">🏆</div>
+        <div class="font-heading" style="display:inline-block;margin-top:8px;padding:4px 14px;border-radius:999px;background:#fff;border:2px solid ${t.ring};font-weight:700">${t.icon} ${t.name}</div>
+        <h3 class="font-heading" style="font-size:26px;font-weight:700;margin:12px 0 6px">${t.title}</h3>
+        <p style="font-size:15.5px;color:#334155;margin:0 auto 14px;max-width:620px">${t.msg}</p>
+        <p class="font-heading" style="font-size:22px;font-weight:700;color:#92400E;margin:0 0 12px">ดาวสะสมทั้งหมด ⭐ ${sc.total}/20</p>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:620px;margin:0 auto 14px">${rows}</div>
+        <div style="margin-bottom:16px">${badges}</div>
+        <button onclick="downloadCertificate()" class="btn-gold" style="max-width:420px;margin:0 auto">🏆 ดาวน์โหลดใบเกียรติบัตร (PNG)</button></div>`;
+    }
+
+    // ใบเกียรติบัตรแบบ "เกมปลดล็อก" (วาดด้วย canvas · ไม่มีชื่อนักเรียน)
+    const CERT_THEME = {
+      gold:   { t: ['#FDE68A', '#F59E0B', '#B45309'], rib: ['#FDE047', '#F59E0B'], bg: ['#8B5CF6', '#6D28D9'], base: '#7C3AED', glow: '#FDE68A' },
+      silver: { t: ['#F8FAFC', '#94A3B8', '#475569'], rib: ['#F1F5F9', '#94A3B8'], bg: ['#60A5FA', '#2563EB'], base: '#3B82F6', glow: '#E0F2FE' },
+      bronze: { t: ['#FED7AA', '#EA580C', '#7C2D12'], rib: ['#FDBA74', '#EA580C'], bg: ['#2DD4BF', '#0F766E'], base: '#14B8A6', glow: '#FEF3C7' }
+    };
+    function certTrophySVG(c) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="${c[2]}"/><stop offset=".35" stop-color="${c[0]}"/><stop offset=".6" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient></defs>
+<path d="M58 40 C20 40 20 95 66 100" fill="none" stroke="url(#g)" stroke-width="11" stroke-linecap="round"/><path d="M142 40 C180 40 180 95 134 100" fill="none" stroke="url(#g)" stroke-width="11" stroke-linecap="round"/>
+<path d="M52 28 H148 V62 C148 100 126 118 100 118 C74 118 52 100 52 62 Z" fill="url(#g)"/><path d="M66 36 V62 C66 84 76 98 88 104" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/>
+<rect x="90" y="116" width="20" height="26" fill="url(#g)"/><path d="M70 142 H130 L136 160 H64 Z" fill="url(#g)"/><rect x="56" y="160" width="88" height="20" rx="4" fill="${c[2]}"/><rect x="76" y="165" width="48" height="10" rx="2" fill="${c[0]}" opacity=".8"/>
+<path d="M100 50 l6.5 13 14.5 2 -10.5 10 2.5 14.5 -13 -7 -13 7 2.5 -14.5 -10.5 -10 14.5 -2z" fill="#fff" fill-opacity=".9"/></svg>`;
+    }
+    function certStar(ctx, x, y, r, fill, stroke, rot) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0); ctx.beginPath();
+      for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r; const a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+      if (stroke) { ctx.lineWidth = Math.max(2, r * 0.12); ctx.strokeStyle = stroke; ctx.lineJoin = 'round'; ctx.stroke(); }
+      ctx.restore();
+    }
+    function certRound(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+    function certFit(ctx, text, weight, size, family, maxW) {
+      let z = size; do { ctx.font = `${weight} ${z}px ${family}`; z -= 2; } while (ctx.measureText(text).width > maxW && z > 14);
+    }
+
+    async function downloadCertificate() {
+      const sc = computeStars();
+      if (!sc.trophy) return;
+      const t = sc.trophy, th = CERT_THEME[t.key];
+      try { await Promise.all(['800 40px Prompt', '700 40px Prompt', '500 20px Sarabun', '700 30px "Chakra Petch"'].map(f => document.fonts.load(f))); } catch (e) {}
+      const img = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(certTrophySVG(th.t)); });
+      const W = 1600, H = 1130, c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+      const P = 'Prompt, Sarabun, sans-serif', S = 'Sarabun, Prompt, sans-serif', K = '"Chakra Petch", Prompt, sans-serif';
+      const INK = '#1E1B4B';
+      // พื้นหลังแสงแผ่รัศมี
+      ctx.fillStyle = th.base; ctx.fillRect(0, 0, W, H);
+      const cx = W / 2, cy = 400;
+      for (let i = 0; i < 36; i++) {
+        ctx.beginPath(); ctx.moveTo(cx, cy);
+        const a1 = i * Math.PI * 2 / 36, a2 = a1 + Math.PI * 2 / 72;
+        ctx.lineTo(cx + Math.cos(a1) * 2200, cy + Math.sin(a1) * 2200); ctx.lineTo(cx + Math.cos(a2) * 2200, cy + Math.sin(a2) * 2200);
+        ctx.closePath(); ctx.fillStyle = i % 2 ? th.bg[1] : th.bg[0]; ctx.fill();
+      }
+      const gl = ctx.createRadialGradient(cx, cy, 0, cx, cy, 450);
+      gl.addColorStop(0, th.glow); gl.addColorStop(0.25, th.glow + '99'); gl.addColorStop(1, th.glow + '00');
+      ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
+      [[150, 150, 38, -0.3], [1400, 190, 42, 0.25], [115, 360, 22, 0], [1495, 410, 24, 0.1], [290, 505, 26, 0.35], [1320, 500, 28, -0.2]].forEach(([x, y, r, rot]) => certStar(ctx, x, y, r, '#FDE047', '#F59E0B', rot));
+      // ป้าย ACHIEVEMENT UNLOCKED
+      ctx.save(); ctx.translate(cx, 105); ctx.rotate(-0.035);
+      ctx.font = `700 30px ${K}`; if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '6px';
+      const tag = 'ACHIEVEMENT UNLOCKED'; const tw = ctx.measureText(tag).width + 150;
+      ctx.fillStyle = '#000'; certRound(ctx, -tw / 2, -32 + 8, tw, 64, 14); ctx.fill();
+      ctx.fillStyle = INK; certRound(ctx, -tw / 2, -32, tw, 64, 14); ctx.fill();
+      ctx.fillStyle = '#FDE047'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tag, 0, 2);
+      if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '0px';
+      certStar(ctx, -tw / 2 + 40, 0, 14, '#FDE047'); certStar(ctx, tw / 2 - 40, 0, 14, '#FDE047');
+      ctx.restore();
+      // ถ้วย
+      if (img) { ctx.save(); ctx.globalAlpha = 0.35; ctx.filter = 'brightness(0)'; ctx.drawImage(img, cx - 145, 152, 290, 290); ctx.restore(); ctx.drawImage(img, cx - 145, 138, 290, 290); }
+      // ริบบิ้นระดับถ้วย
+      ctx.font = `800 46px ${P}`;
+      const ribText = `${t.name}  ·  ${sc.total}/20`;
+      const rw = ctx.measureText(ribText).width + 200, rx = cx - rw / 2, ry = 418, rh = 86;
+      const rib = (dy, fill) => { ctx.beginPath(); ctx.moveTo(rx, ry + dy); ctx.lineTo(rx + rw, ry + dy); ctx.lineTo(rx + rw - 24, ry + dy + rh / 2); ctx.lineTo(rx + rw, ry + dy + rh); ctx.lineTo(rx, ry + dy + rh); ctx.lineTo(rx + 24, ry + dy + rh / 2); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
+      rib(8, INK);
+      const rg = ctx.createLinearGradient(0, ry, 0, ry + rh); rg.addColorStop(0, th.rib[0]); rg.addColorStop(1, th.rib[1]);
+      rib(0, rg); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const nameW = ctx.measureText(`${t.name}  ·  `).width, totW = ctx.measureText(ribText).width;
+      const startX = cx - (totW + 56) / 2;
+      ctx.textAlign = 'left'; ctx.fillText(`${t.name}  ·  `, startX, ry + rh / 2 + 3);
+      certStar(ctx, startX + nameW + 22, ry + rh / 2, 24, '#FFFFFF', '#1E1B4B');
+      ctx.fillText(`${sc.total}/20`, startX + nameW + 56, ry + rh / 2 + 3);
+      // การ์ดขาว
+      const bx = 110, by = 560, bw = W - 220, bh = 500;
+      ctx.fillStyle = INK; certRound(ctx, bx, by + 12, bw, bh, 30); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; certRound(ctx, bx, by, bw, bh, 30); ctx.fill();
+      ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = INK; certFit(ctx, t.title, 800, 46, P, bw - 100); ctx.fillText(t.title, cx, by + 82);
+      ctx.fillStyle = '#475569'; certFit(ctx, t.msg, 500, 25, S, bw - 120); ctx.fillText(t.msg, cx, by + 130);
+      // ดาวรายด่าน
+      const sw = 210, sh = 106, gap = 20, sx0 = cx - (5 * sw + 4 * gap) / 2, sy = by + 170;
+      STAGE_LABELS.forEach(([k, l], i) => {
+        const x = sx0 + i * (sw + gap);
+        ctx.fillStyle = INK; certRound(ctx, x, sy + 8, sw, sh, 18); ctx.fill();
+        ctx.fillStyle = '#fff'; certRound(ctx, x, sy, sw, sh, 18); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+        ctx.fillStyle = '#4C1D95'; ctx.font = `600 22px ${P}`; ctx.textAlign = 'center'; ctx.fillText(l, x + sw / 2, sy + 40);
+        ctx.font = `700 32px ${P}`; const v = `${sc.st[k]}/${STAR_MAX[k]}`; const vw = ctx.measureText(v).width;
+        certStar(ctx, x + sw / 2 - vw / 2 - 8, sy + 77, 18, '#FBBF24', '#B45309');
+        ctx.fillStyle = '#B45309'; ctx.textAlign = 'left'; ctx.fillText(v, x + sw / 2 - vw / 2 + 18, sy + 88);
+      });
+      // ป้ายพิเศษ
+      const by2 = sy + sh + 58;
+      ctx.font = `600 23px ${P}`;
+      const items = sc.badges.length ? sc.badges.map(b => `${b.icon} ${b.name}`) : ['ทำครบทุกด่าน'];
+      const widths = items.map(x => ctx.measureText(x).width + 56);
+      let bxp = cx - (widths.reduce((p, q) => p + q, 0) + 18 * (items.length - 1)) / 2;
+      items.forEach((txt, i) => {
+        const w = widths[i];
+        ctx.fillStyle = INK; certRound(ctx, bxp, by2 + 6, w, 54, 27); ctx.fill();
+        ctx.fillStyle = '#FDE047'; certRound(ctx, bxp, by2, w, 54, 27); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+        ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, bxp + w / 2, by2 + 28);
+        bxp += w + 18;
+      });
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#64748B'; ctx.font = `500 20px ${S}`; ctx.textAlign = 'center';
+      ctx.fillText(`สื่อการเรียนรู้เชิงโต้ตอบ ชุดกิจกรรมการทดลองเสมือนจริง เรื่อง โคพอลิเมอร์ (POE) · มอบให้ ณ วันที่ ${new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' })}`, cx, by + bh - 34);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#A1A1AA'; ctx.font = `600 17px ${K}`;
+      ctx.fillText(`ID ${App.studentId || '-'}`, bx + bw - 28, by + bh - 14);
+      const a = document.createElement('a');
+      a.download = `Certificate_Copolymer_${(App.studentId || 'student').replace(/[^\w\-]/g, '_')}.png`;
+      a.href = c.toDataURL('image/png');
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    // ==================== 7. INITIALIZE ====================
+    // เปิดหน้าตามลิงก์ เช่น index.html#part2&done=part1 (ใช้เมื่อเปิดไฟล์ตอนต่างๆ แบบเดี่ยวแล้วกดไปต่อ)
+    function viewFromHash() {
+      const params = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+      let target = 'home';
+      params.forEach((v, k) => { if (v === '' && k !== 'done') target = k; });
+      const done = params.get('done');
+      if (done && Object.prototype.hasOwnProperty.call(App.completed, done)) {
+        App.completed[done] = true;
+        try { syncCurrentStudentRecord(); } catch (e) {}
+      }
+      const allowed = ['home', 'pretest', 'part1', 'part2', 'part3', 'posttest'];
+      return allowed.includes(target) ? target : 'home';
+    }
+    window.onload = function () {
+      UISound.boot();
+      HomeMusic.boot();
+      try {
+        const cur = localStorage.getItem(CURRENT_KEY);
+        if (cur) {
+          restoreStudent(cur);
+          const pill = document.getElementById('hdr-student-pill');
+          if (pill) pill.textContent = `👤 ${App.studentId} · ${App.group}`;
+          const m = cur.match(/^(\d)(\d{2})-(\d+)-(G(\d+)|R)$/);
+          if (m) {
+            document.getElementById('login-room').value = `${m[1]}/${Number(m[2])}`;
+            document.getElementById('login-no').value = m[3];
+            document.getElementById('login-group').value = m[4] === 'R' ? 'เรียนย้อนหลัง' : `กลุ่ม ${m[5]}`;
+            updateCodePreview();
+          }
+        }
+      } catch (e) {}
+      switchView(viewFromHash());
+      updateHomeBadges();
+      Online.boot();
+    };
+  </script>
+</body>
+</html>

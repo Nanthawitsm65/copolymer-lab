@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ตอนที่ 1: พอลิเมอร์ผสม vs. โคพอลิเมอร์ | ชุดกิจกรรมการทดลองเสมือนจริง เรื่อง โคพอลิเมอร์</title>
+
+  <!-- Google Fonts: Prompt (Headings) & Sarabun (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ['Prompt', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFFDF7',
+            skysoft: '#F0F7FF',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #F4F8FC;
+      color: #1E293B;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #CBD5E1;
+      height: 10px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #0284C7;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    .lab-card {
+      background: #FFFFFF;
+      border: 2px solid #E2E8F0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    @media print {
+      body { background: #FFFFFF !important; }
+      .no-print { display: none !important; }
+      .lab-card { box-shadow: none !important; border: 1px solid #94A3B8 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER & POE 3-STAR STEPPER ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-2 border-sky-100 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+
+      <!-- Left: Activity Title & Course Badge -->
+      <div class="flex items-center gap-3 xl:shrink-0">
+        <div class="w-11 h-11 rounded-2xl bg-sky-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+          </svg>
+        </div>
+        <div>
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-sky-100 text-sky-900">
+            เคมี ม.6 · หน่วยที่ 13 พอลิเมอร์ เรื่อง โคพอลิเมอร์
+          </span>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight mt-0.5">
+            <span class="inline-block whitespace-nowrap">ตอนที่ 1:</span> <span class="inline-block whitespace-nowrap">พอลิเมอร์ผสม (Polymer Blend)</span> <span class="inline-block whitespace-nowrap">vs. โคพอลิเมอร์ (Copolymer)</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Right: POE Stepper + Audio & Reset Controls -->
+      <div class="flex flex-wrap items-center justify-between xl:justify-end gap-2 sm:gap-2.5 xl:min-w-0">
+        <nav aria-label="ความก้าวหน้า POE" class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200">
+          <button id="step-btn-1" onclick="goToStage('predict')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-heading font-semibold transition">
+            <span id="star-1">☆</span>
+            <span>1. ทำนาย</span>
+          </button>
+          <span class="text-slate-400 text-xs px-0.5">→</span>
+          <button id="step-btn-2" onclick="goToStage('observe')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-heading font-semibold transition">
+            <span id="star-2">🔒</span>
+            <span>2. ทดลอง</span>
+          </button>
+          <span class="text-slate-400 text-xs px-0.5">→</span>
+          <button id="step-btn-3" onclick="goToStage('explain')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-heading font-semibold transition">
+            <span id="star-3">🔒</span>
+            <span>3. อธิบาย</span>
+          </button>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-sfx" onclick="toggleSFX()" class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+            <span>🔊</span>
+            <span>เสียงประกอบ: เปิด</span>
+          </button>
+          <div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-300 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm">
+            <span class="font-semibold text-emerald-900">🎵 ดนตรี:</span>
+            <select id="bgm-select" onchange="changeBGM(this.value)" class="bg-transparent font-semibold text-emerald-900 focus:outline-none cursor-pointer">
+              <option value="off">ปิดดนตรี</option>
+              <option value="upbeat">สนุกสดใส</option>
+              <option value="quest">ตื่นเต้นเร้าใจ</option>
+              <option value="marimba">ผ่อนคลาย</option>
+            </select>
+          </div>
+          <button onclick="resetAll()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            ↺ เริ่มใหม่
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- ==================== STAGE 1: PREDICT MODAL ==================== -->
+    <div id="predict-modal" class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto no-print">
+      <div class="bg-white rounded-3xl max-w-3xl w-full border-2 border-sky-200 shadow-2xl overflow-hidden my-auto">
+        <div class="bg-gradient-to-r from-sky-600 to-blue-600 px-6 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+          <span class="px-3 py-1 rounded-full bg-white/20 text-sm font-heading font-semibold">
+            ⭐ ช่วงที่ 1 · ทำนายก่อนทดลอง (Predict)
+          </span>
+          <span class="text-xs sm:text-sm bg-amber-300 text-slate-900 font-semibold px-3 py-1 rounded-full">
+            ยังไม่มีถูกหรือผิด เลือกตามที่คิดไว้ได้เลย
+          </span>
+        </div>
+
+        <div class="p-6 space-y-5">
+          <!-- Visual Comparison of Polymer Blend vs Copolymer -->
+          <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap justify-center gap-2.5 text-xs sm:text-sm font-semibold">
+              <span class="px-3 py-1 rounded-xl bg-white border border-blue-200 text-blue-900">🔵 สาร A (แข็ง / หนาแน่นกว่าน้ำ)</span>
+              <span class="px-3 py-1 rounded-xl bg-white border border-orange-200 text-orange-900">🟠 สาร B (ยืดหยุ่น / หนาแน่นน้อยกว่าน้ำ)</span>
+              <span class="px-3 py-1 rounded-xl bg-slate-200 text-slate-800">สัดส่วน A : B = 50 : 50 เท่ากันทั้ง 2 ฝั่ง</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-white rounded-2xl p-3 border border-rose-200 text-center">
+                <p class="font-heading font-bold text-slate-900 text-sm">ฝั่งซ้าย: พอลิเมอร์ผสม (Polymer Blend)</p>
+                <p class="text-xs text-slate-600 mb-2">นำสายโฮโมพอลิเมอร์ A และ B มาผสมกันเชิงกายภาพ</p>
+                <svg viewBox="0 0 240 76" class="w-full h-16 mx-auto">
+                  <line x1="12" y1="22" x2="30" y2="22" stroke="#1E40AF" stroke-width="2" stroke-dasharray="3,2"/>
+                  <polyline points="30,22 65,14 100,22 135,14 170,22 205,14" fill="none" stroke="#1E40AF" stroke-width="3" stroke-linejoin="round"/>
+                  <line x1="205" y1="14" x2="228" y2="14" stroke="#1E40AF" stroke-width="2" stroke-dasharray="3,2"/>
+                  <circle cx="30" cy="22" r="7" fill="#2563EB" stroke="#fff" stroke-width="1.5"/>
+                  <circle cx="65" cy="14" r="7" fill="#2563EB" stroke="#fff" stroke-width="1.5"/>
+                  <circle cx="100" cy="22" r="7" fill="#2563EB" stroke="#fff" stroke-width="1.5"/>
+                  <circle cx="135" cy="14" r="7" fill="#2563EB" stroke="#fff" stroke-width="1.5"/>
+                  <circle cx="170" cy="22" r="7" fill="#2563EB" stroke="#fff" stroke-width="1.5"/>
+                  <circle cx="205" cy="14" r="7" fill="#2563EB" stroke="#fff" stroke-width="1.5"/>
+                  <line x1="65" y1="25" x2="65" y2="49" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="2,3"/>
+                  <line x1="135" y1="25" x2="135" y2="49" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="2,3"/>
+                  <line x1="170" y1="30" x2="170" y2="49" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="2,3"/>
+                  <line x1="12" y1="54" x2="30" y2="54" stroke="#C2410C" stroke-width="2" stroke-dasharray="3,2"/>
+                  <polyline points="30,54 65,62 100,54 135,62 170,54 205,62" fill="none" stroke="#C2410C" stroke-width="3" stroke-linejoin="round"/>
+                  <line x1="205" y1="62" x2="228" y2="62" stroke="#C2410C" stroke-width="2" stroke-dasharray="3,2"/>
+                  <circle cx="30" cy="54" r="7" fill="#F97316" stroke="#fff" stroke-width="1.5"/>
+                  <circle cx="65" cy="62" r="7" fill="#F97316" stroke="#fff" stroke-width="1.5"/>
+                  <circle cx="100" cy="54" r="7" fill="#F97316" stroke="#fff" stroke-width="1.5"/>
+                  <circle cx="135" cy="62" r="7" fill="#F97316" stroke="#fff" stroke-width="1.5"/>
+                  <circle cx="170" cy="54" r="7" fill="#F97316" stroke="#fff" stroke-width="1.5"/>
+                  <circle cx="205" cy="62" r="7" fill="#F97316" stroke="#fff" stroke-width="1.5"/>
+                </svg>
+              </div>
+              <div class="bg-white rounded-2xl p-3 border border-emerald-200 text-center">
+                <p class="font-heading font-bold text-slate-900 text-sm">ฝั่งขวา: โคพอลิเมอร์ (Copolymer)</p>
+                <p class="text-xs text-slate-600 mb-2">เชื่อมมอนอเมอร์ A และ B ด้วยพันธะโควาเลนต์ในสายเดียวกัน</p>
+                <svg viewBox="0 0 240 76" class="w-full h-16 mx-auto">
+                  <line x1="12" y1="42" x2="30" y2="42" stroke="#0F172A" stroke-width="2" stroke-dasharray="3,2"/>
+                  <polyline points="30,42 65,30 100,42 135,30 170,42 205,30" fill="none" stroke="#0F172A" stroke-width="3.5" stroke-linejoin="round"/>
+                  <line x1="205" y1="30" x2="228" y2="30" stroke="#0F172A" stroke-width="2" stroke-dasharray="3,2"/>
+                  <circle cx="30" cy="42" r="7.5" fill="#2563EB" stroke="#fff" stroke-width="1.5"/>
+                  <circle cx="65" cy="30" r="7.5" fill="#F97316" stroke="#fff" stroke-width="1.5"/>
+                  <circle cx="100" cy="42" r="7.5" fill="#2563EB" stroke="#fff" stroke-width="1.5"/>
+                  <circle cx="135" cy="30" r="7.5" fill="#F97316" stroke="#fff" stroke-width="1.5"/>
+                  <circle cx="170" cy="42" r="7.5" fill="#2563EB" stroke="#fff" stroke-width="1.5"/>
+                  <circle cx="205" cy="30" r="7.5" fill="#F97316" stroke="#fff" stroke-width="1.5"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <h2 class="text-base sm:text-lg font-heading font-bold text-slate-900 leading-relaxed">
+              หากนำ “พอลิเมอร์ผสม” เทียบกับ “โคพอลิเมอร์” ไปออกแรงดึงหรือหย่อนลงบีกเกอร์น้ำ คุณคิดว่าผลที่เกิดขึ้นจะเป็นอย่างไร?
+            </h2>
+            <div class="space-y-2.5">
+              <button onclick="selectPrediction('ก')" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-500 hover:bg-sky-50 transition flex items-start gap-3 cursor-pointer">
+                <span class="w-7 h-7 rounded-lg bg-slate-100 font-heading font-bold flex items-center justify-center shrink-0 text-sm">ก</span>
+                <span class="text-sm sm:text-base font-medium text-slate-800">เหมือนกันทุกอย่าง เพราะมีสาร A และ B ในสัดส่วน 50 : 50 เท่ากัน</span>
+              </button>
+              <button onclick="selectPrediction('ข')" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-500 hover:bg-sky-50 transition flex items-start gap-3 cursor-pointer">
+                <span class="w-7 h-7 rounded-lg bg-slate-100 font-heading font-bold flex items-center justify-center shrink-0 text-sm">ข</span>
+                <span class="text-sm sm:text-base font-medium text-slate-800">ฝั่งพอลิเมอร์ผสมจะแยกออกจากกันได้ง่ายกว่า</span>
+              </button>
+              <button onclick="selectPrediction('ค')" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-500 hover:bg-sky-50 transition flex items-start gap-3 cursor-pointer">
+                <span class="w-7 h-7 rounded-lg bg-slate-100 font-heading font-bold flex items-center justify-center shrink-0 text-sm">ค</span>
+                <span class="text-sm sm:text-base font-medium text-slate-800">ฝั่งพอลิเมอร์ผสมจะแข็งแรงกว่า เพราะสายโฮโมพอลิเมอร์อยู่รวมกันเป็นกลุ่มก้อน</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== STAGE 2: OBSERVE (INTERACTIVE LAB) ==================== -->
+    <section id="observe-section" class="space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- LEFT COLUMN (8 cols): Split SVG Experiment Stage -->
+        <div class="lg:col-span-8 lab-card rounded-3xl p-4 sm:p-5 flex flex-col gap-3">
+
+          <!-- Stage Header & Speed Control -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <h2 id="stage-title" class="font-heading font-bold text-slate-900 text-base flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-sm">↔️</span>
+              <span>ฉากจำลองการทดลอง: การออกแรงดึง (0–100 N)</span>
+            </h2>
+            <div class="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs sm:text-sm">
+              <span class="text-slate-500 font-semibold">ความเร็ว:</span>
+              <button id="speed-05" onclick="setSpeed(0.5)" class="px-2.5 py-1 rounded-lg font-semibold transition text-slate-600 hover:bg-slate-200 cursor-pointer">0.5× (ช้า)</button>
+              <button id="speed-10" onclick="setSpeed(1)" class="px-2.5 py-1 rounded-lg font-semibold transition bg-sky-600 text-white cursor-pointer">1× (ปกติ)</button>
+            </div>
+          </div>
+
+          <!-- Split Column Headers -->
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="bg-rose-50/80 border border-rose-200 rounded-2xl py-2 px-3">
+              <p class="font-heading font-bold text-slate-900 text-sm sm:text-base">ฝั่งซ้าย: พอลิเมอร์ผสม (Polymer Blend)</p>
+              <p class="text-xs text-slate-600">สาย A 3 เส้น + สาย B 3 เส้นผสมเชิงกายภาพ</p>
+            </div>
+            <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl py-2 px-3">
+              <p class="font-heading font-bold text-slate-900 text-sm sm:text-base">ฝั่งขวา: โคพอลิเมอร์ (Copolymer)</p>
+              <p class="text-xs text-slate-600">5 สายโซ่ A–B เชื่อมพันธะโควาเลนต์</p>
+            </div>
+          </div>
+
+          <!-- Legend Strip -->
+          <div class="flex flex-wrap justify-center gap-3 bg-slate-50 border border-slate-200 rounded-xl py-1.5 px-3 text-xs font-semibold text-slate-700">
+            <span>🔵 สาร A (แข็ง / จมน้ำ)</span>
+            <span>|</span>
+            <span>🟠 สาร B (ยืดหยุ่น / ลอยน้ำ)</span>
+            <span>|</span>
+            <span>━━ พันธะโควาเลนต์ภายในสายโซ่</span>
+          </div>
+
+          <!-- SVG Experiment Canvas -->
+          <div class="relative w-full bg-cream border-2 border-slate-200 rounded-2xl overflow-hidden">
+            <button onclick="openMagnifier('blend')" class="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 hover:bg-rose-50 text-rose-800 border-2 border-rose-300 shadow-md text-xs sm:text-sm font-heading font-bold transition hover:scale-105 cursor-pointer">
+              <span>🔍</span>
+              <span>ขยายโมเลกุลฝั่งซ้าย</span>
+            </button>
+            <button onclick="openMagnifier('copolymer')" class="absolute top-3 right-3 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 hover:bg-emerald-50 text-emerald-800 border-2 border-emerald-300 shadow-md text-xs sm:text-sm font-heading font-bold transition hover:scale-105 cursor-pointer">
+              <span>🔍</span>
+              <span>ขยายโมเลกุลฝั่งขวา</span>
+            </button>
+
+            <svg id="lab-svg" viewBox="0 0 800 360" class="w-full h-auto block select-none"></svg>
+          </div>
+
+          <!-- Real-Time Narration Bar -->
+          <p class="text-xs sm:text-sm text-slate-600 text-center font-semibold">🧪 ฉากนี้เป็น<strong>แบบจำลอง</strong>สายโซ่ขยายใหญ่ สาร A และ B เป็นสารสมมติ พลาสติกผสมชิ้นจริงเมื่อหย่อนลงน้ำจะไม่แยกเป็นสองส่วนเช่นนี้</p>
+
+          <div class="bg-sky-50 border-l-4 border-sky-500 rounded-r-xl px-4 py-3 text-slate-800 text-sm sm:text-base font-medium flex items-center gap-2.5">
+            <span class="text-xl shrink-0">💡</span>
+            <span id="narration-text">ลากแถบออกแรงดึงด้านขวา (0–100 N) หรือสลับไปทดสอบหย่อนลงบีกเกอร์น้ำ เพื่อสังเกตความแตกต่างของทั้งสองฝั่ง</span>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN (4 cols): Control Panel & 3-Mission Checklist -->
+        <div class="lg:col-span-4 space-y-4">
+
+          <!-- Control Panel Card -->
+          <div class="lab-card rounded-3xl p-4 sm:p-5 space-y-4">
+            <h3 class="font-heading font-bold text-slate-900 text-base flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-sm">🎛️</span>
+              แผงควบคุมการทดลอง
+            </h3>
+
+            <!-- Mode Selector -->
+            <div class="grid grid-cols-2 gap-2">
+              <button id="tab-mode-tensile" onclick="switchTestMode('tensile')" class="p-3 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-900 font-heading font-bold text-xs sm:text-sm transition text-center cursor-pointer">
+                ↔️ 1. ออกแรงดึง
+              </button>
+              <button id="tab-mode-water" onclick="switchTestMode('water')" class="p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-heading font-bold text-xs sm:text-sm transition text-center cursor-pointer">
+                💧 2. หย่อนลงน้ำ
+              </button>
+            </div>
+
+            <!-- Controls for Mode 1: Tensile -->
+            <div id="controls-tensile" class="space-y-3 pt-2 border-t border-slate-100">
+              <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex justify-between items-center gap-2">
+                  <label for="tensile-slider" class="text-sm font-bold text-slate-800">ลากปรับแรงดึง (0–100 N)</label>
+                  <span id="tensile-value-badge" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-heading font-bold text-sm">0% (0 N)</span>
+                </div>
+                <input id="tensile-slider" type="range" min="0" max="100" value="0" oninput="onTensileChange(this.value)" class="w-full h-3 cursor-pointer" />
+                <div class="flex justify-between text-xs font-semibold text-slate-500">
+                  <span>0 N (พักนิ่ง)</span>
+                  <span>50 N</span>
+                  <span>100 N (ดึงเต็มแรง)</span>
+                </div>
+              </div>
+              <button onclick="resetTensile()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer">
+                ↺ รีเซ็ตแรงดึงกลับเป็น 0 N
+              </button>
+            </div>
+
+            <!-- Controls for Mode 2: Water Beaker -->
+            <div id="controls-water" class="space-y-3 pt-2 border-t border-slate-100 hidden">
+              <button onclick="dropIntoWater()" class="w-full py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-heading font-semibold text-base transition shadow-sm cursor-pointer">
+                💧 หย่อนทั้ง 2 ฝั่งลงบีกเกอร์น้ำ
+              </button>
+              <button onclick="liftFromWater()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer">
+                ⬆ นำขึ้นจากน้ำ (รีเซ็ต)
+              </button>
+            </div>
+          </div>
+
+          <!-- 3-Mission Checklist Card -->
+          <div class="lab-card rounded-3xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-heading font-bold text-slate-900 text-base">📋 ภารกิจสังเกตผล (3 ข้อ)</h3>
+              <span id="mission-counter" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">0 / 3</span>
+            </div>
+            <ul class="space-y-2 text-sm">
+              <li id="mission-1" class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 transition">
+                <span id="mission-icon-1" class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                <span class="text-slate-700">ลากแถบออกแรงดึงถึง <strong>80% (80 N) ขึ้นไป</strong> เพื่อสังเกตการแยกส่วน</span>
+              </li>
+              <li id="mission-2" class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 transition">
+                <span id="mission-icon-2" class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                <span class="text-slate-700">สลับโหมด <strong>หย่อนลงน้ำ</strong> เพื่อสังเกตว่าสาย A และ B แยกจากกันหรือไม่</span>
+              </li>
+              <li id="mission-3" class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 transition">
+                <span id="mission-icon-3" class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                <span class="text-slate-700">กดปุ่ม <strong>🔍 ขยายโมเลกุล</strong> เพื่อเทียบพันธะโควาเลนต์กับแรงระหว่างโมเลกุล</span>
+              </li>
+            </ul>
+
+            <button id="btn-go-explain" onclick="goToStage('explain')" disabled class="w-full py-3 px-4 rounded-2xl font-heading font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-slate-200 text-slate-500 cursor-not-allowed">
+              <span>🔒 ทำภารกิจให้ครบ 3 ข้อเพื่อไปช่วงอธิบาย</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AUTO COMPARISON DATA TABLE -->
+      <div class="lab-card rounded-3xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="font-heading font-bold text-slate-900 text-base sm:text-lg flex items-center gap-2">
+            <span>📊</span> ตารางบันทึกผลเปรียบเทียบอัตโนมัติ (ตอนที่ 1)
+          </h3>
+          <span class="text-xs text-slate-500">ระบบบันทึกผลให้โดยอัตโนมัติทันทีที่ทดลองครบแต่ละรายการ</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-sky-50 text-slate-800 border-b-2 border-sky-200">
+                <th class="p-3 font-heading font-bold rounded-tl-xl w-1/6">การทดสอบ</th>
+                <th class="p-3 font-heading font-bold w-1/4 text-rose-900">ฝั่งซ้าย: พอลิเมอร์ผสม (Blend)</th>
+                <th class="p-3 font-heading font-bold w-1/4 text-emerald-900">ฝั่งขวา: โคพอลิเมอร์ (Copolymer)</th>
+                <th class="p-3 font-heading font-bold rounded-tr-xl">ข้อสังเกตระดับโมเลกุล</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr id="row-tensile" class="transition-colors">
+                <td class="p-3 font-bold text-slate-800">1. การออกแรงดึง</td>
+                <td id="cell-t-blend" class="p-3 text-slate-400 italic">ยังไม่ได้ทดสอบ</td>
+                <td id="cell-t-copoly" class="p-3 text-slate-400 italic">ยังไม่ได้ทดสอบ</td>
+                <td id="cell-t-note" class="p-3 text-slate-400 italic">-</td>
+              </tr>
+              <tr id="row-water" class="transition-colors">
+                <td class="p-3 font-bold text-slate-800">2. การหย่อนลงน้ำ</td>
+                <td id="cell-w-blend" class="p-3 text-slate-400 italic">ยังไม่ได้ทดสอบ</td>
+                <td id="cell-w-copoly" class="p-3 text-slate-400 italic">ยังไม่ได้ทดสอบ</td>
+                <td id="cell-w-note" class="p-3 text-slate-400 italic">-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 3: EXPLAIN MODAL (3 QUESTIONS) ==================== -->
+    <div id="explain-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto no-print">
+      <div class="bg-white rounded-3xl max-w-3xl w-full border-2 border-sky-200 shadow-2xl overflow-hidden my-auto">
+        <div class="bg-gradient-to-r from-sky-600 to-indigo-600 px-6 py-4 text-white flex items-center justify-between gap-2">
+          <span class="px-3 py-1 rounded-full bg-white/20 text-sm font-heading font-semibold">
+            ⭐ ช่วงที่ 3 · อธิบายสิ่งที่สังเกตเห็น (Explain — 3 ข้อ)
+          </span>
+          <div class="flex items-center gap-2">
+            <span id="explain-progress" class="font-heading font-bold text-sm bg-white/20 px-3 py-1 rounded-xl">ข้อที่ 1 / 3</span>
+            <button onclick="closeExplainModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold flex items-center justify-center transition cursor-pointer">✕</button>
+          </div>
+        </div>
+
+        <div class="p-6 space-y-5">
+          <h2 id="explain-question-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed whitespace-pre-line"></h2>
+          <div id="explain-options" class="space-y-3"></div>
+          <div id="explain-feedback" class="hidden rounded-2xl p-4 border-2 text-sm sm:text-base"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <button onclick="closeExplainModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer">
+              ← กลับไปดูฉากทดลอง
+            </button>
+            <button id="btn-explain-next" onclick="nextExplainQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold text-base transition shadow-sm cursor-pointer">
+              ไปข้อถัดไป →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== STAGE 4: SUMMARY & EXPORT (ORIGINAL COLOR SCHEME + VISUAL DIAGRAMS) ==================== -->
+    <section id="summary-section" class="hidden max-w-4xl mx-auto space-y-5">
+      <div class="lab-card rounded-3xl overflow-hidden">
+        <!-- Celebration Header (Original Emerald/Teal Green) -->
+        <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-6 text-white text-center space-y-2">
+          <div class="text-4xl tracking-widest">⭐⭐⭐</div>
+          <h2 class="text-2xl sm:text-3xl font-bold">ยอดเยี่ยมมาก! ผ่านครบทั้ง 3 ช่วงแล้ว</h2>
+          <p class="text-emerald-100 text-sm sm:text-base font-medium">ตอนที่ 1: พอลิเมอร์ผสม (Polymer Blend) vs. โคพอลิเมอร์ (Copolymer)</p>
+        </div>
+
+        <div class="p-6 space-y-6">
+          <!-- Prediction Comparison & Conceptual Change Box (Original Sky Blue) -->
+          <div class="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-heading font-bold text-sky-900 text-base">🔎 เทียบคำทำนายตอนเริ่มต้นกับผลการทดลอง</h3>
+              <span id="summary-prediction-note" class="text-xs sm:text-sm font-semibold rounded-full px-3.5 py-1 inline-block"></span>
+            </div>
+            <p id="summary-prediction-text" class="text-slate-800 text-sm sm:text-base font-semibold bg-white rounded-xl px-4 py-2.5 border border-sky-100"></p>
+            <div id="summary-prediction-learning" class="rounded-xl p-4 border text-sm sm:text-base leading-relaxed space-y-2"></div>
+          </div>
+
+          <!-- Big Key Principle Card WITH CLEAR SIDE-BY-SIDE VISUAL ILLUSTRATIONS -->
+          <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-3xl p-5 sm:p-6 text-center space-y-4">
+            <div class="space-y-2">
+              <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-amber-200 text-amber-950 border border-amber-400 text-sm sm:text-base font-heading font-bold shadow-xs">
+                🔑 หลักการสำคัญทางเคมี
+              </span>
+              <h3 class="text-2xl sm:text-3xl font-heading font-bold text-slate-900 tracking-tight">
+                Polymer Blend ≠ Copolymer
+              </h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left text-sm">
+              <!-- LEFT CARD: POLYMER BLEND + ILLUSTRATION -->
+              <div class="bg-white rounded-2xl p-4 border-2 border-rose-200 shadow-xs flex flex-col justify-between space-y-3">
+                <div class="space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="font-heading font-bold text-rose-700 text-base">❌ พอลิเมอร์ผสม (Polymer Blend)</p>
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">ผสมเชิงกายภาพ</span>
+                  </div>
+
+                  <!-- Visual Diagram: Polymer Blend -->
+                  <div class="rounded-xl bg-rose-50/60 border border-rose-200 p-2">
+                    <svg viewBox="0 0 340 165" class="w-full h-auto block">
+                      <!-- Chain A (Blue Homopolymer) -->
+                      <text x="12" y="20" font-size="11" font-weight="700" fill="#1D4ED8">สายโฮโมพอลิเมอร์ A</text>
+                      <line x1="16" y1="42" x2="38" y2="42" stroke="#1E40AF" stroke-width="2.5" stroke-dasharray="3,2"/>
+                      <polyline points="38,42 74,30 110,42 146,30 182,42 218,30 254,42 290,30" fill="none" stroke="#1E40AF" stroke-width="3.8" stroke-linejoin="round"/>
+                      <line x1="290" y1="30" x2="320" y2="30" stroke="#1E40AF" stroke-width="2.5" stroke-dasharray="3,2"/>
+                      <g>
+                        <circle cx="74" cy="30" r="10.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/><text x="74" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">A</text>
+                        <circle cx="146" cy="30" r="10.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/><text x="146" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">A</text>
+                        <circle cx="218" cy="30" r="10.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/><text x="218" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">A</text>
+                        <circle cx="290" cy="30" r="10.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/><text x="290" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">A</text>
+                      </g>
+
+                      <!-- Weak Intermolecular Forces (Dashed Lines + Separation Arrows) -->
+                      <g stroke="#F43F5E" stroke-width="1.8" stroke-dasharray="3,4">
+                        <line x1="74" y1="44" x2="74" y2="112"/>
+                        <line x1="146" y1="44" x2="146" y2="112"/>
+                        <line x1="218" y1="44" x2="218" y2="112"/>
+                        <line x1="290" y1="44" x2="290" y2="112"/>
+                      </g>
+                      <!-- Separation Pill -->
+                      <rect x="44" y="65" width="252" height="28" rx="14" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.8" stroke-dasharray="4,3"/>
+                      <text x="170" y="83" text-anchor="middle" font-size="11.5" font-weight="700" fill="#BE123C">↕ แรงระหว่างโมเลกุลอย่างอ่อน (ไม่มีพันธะเชื่อม)</text>
+
+                      <!-- Chain B (Orange Homopolymer) -->
+                      <line x1="16" y1="120" x2="38" y2="120" stroke="#C2410C" stroke-width="2.5" stroke-dasharray="3,2"/>
+                      <polyline points="38,120 74,132 110,120 146,132 182,120 218,132 254,120 290,132" fill="none" stroke="#C2410C" stroke-width="3.8" stroke-linejoin="round"/>
+                      <line x1="290" y1="132" x2="320" y2="132" stroke="#C2410C" stroke-width="2.5" stroke-dasharray="3,2"/>
+                      <g>
+                        <circle cx="74" cy="132" r="10.5" fill="#F97316" stroke="#FFFFFF" stroke-width="2"/><text x="74" y="136" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">B</text>
+                        <circle cx="146" cy="132" r="10.5" fill="#F97316" stroke="#FFFFFF" stroke-width="2"/><text x="146" y="136" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">B</text>
+                        <circle cx="218" cy="132" r="10.5" fill="#F97316" stroke="#FFFFFF" stroke-width="2"/><text x="218" y="136" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">B</text>
+                        <circle cx="290" cy="132" r="10.5" fill="#F97316" stroke="#FFFFFF" stroke-width="2"/><text x="290" y="136" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">B</text>
+                      </g>
+                      <text x="12" y="157" font-size="11" font-weight="700" fill="#C2410C">สายโฮโมพอลิเมอร์ B (แยกสายออกจาก A)</text>
+                    </svg>
+                  </div>
+
+                  <p class="text-slate-700 leading-relaxed">
+                    นำสายโซ่โฮโมพอลิเมอร์ A และ B มาผสมเชิงกายภาพ ยึดเหนี่ยวด้วยแรงระหว่างโมเลกุลอย่างอ่อน <strong>ไม่มีพันธะโควาเลนต์เชื่อมระหว่างสาย</strong> จึงเลื่อนหลุดจากกันได้
+                  </p>
+                </div>
+
+                <div class="pt-2 border-t border-rose-100 flex flex-wrap gap-1.5 text-xs font-bold">
+                  <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200">⚡ แรงยึดเหนี่ยวอ่อน</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200">💧 สาย A และ B แยกจากกันได้</span>
+                </div>
+              </div>
+
+              <!-- RIGHT CARD: COPOLYMER + ILLUSTRATION -->
+              <div class="bg-white rounded-2xl p-4 border-2 border-emerald-200 shadow-xs flex flex-col justify-between space-y-3">
+                <div class="space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="font-heading font-bold text-emerald-700 text-base">✅ โคพอลิเมอร์ (Copolymer)</p>
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ปฏิกิริยาพอลิเมอไรเซชัน</span>
+                  </div>
+
+                  <!-- Visual Diagram: Copolymer -->
+                  <div class="rounded-xl bg-emerald-50/60 border border-emerald-200 p-2">
+                    <svg viewBox="0 0 340 165" class="w-full h-auto block">
+                      <text x="170" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">มอนอเมอร์ A และ B เชื่อมต่อกันในสายโซ่เดียว</text>
+
+                      <!-- Repeating unit bracket -->
+                      <path d="M126,34 L118,34 L118,96 L126,96" fill="none" stroke="#10B981" stroke-width="2.2"/>
+                      <path d="M222,34 L230,34 L230,96 L222,96" fill="none" stroke="#10B981" stroke-width="2.2"/>
+                      <text x="236" y="96" font-size="12" font-weight="700" font-style="italic" fill="#047857">n</text>
+
+                      <!-- Highlight on covalent backbone -->
+                      <polyline points="142,60 174,78 206,60" fill="none" stroke="#10B981" stroke-width="11" stroke-opacity="0.3" stroke-linecap="round" stroke-linejoin="round"/>
+
+                      <!-- Continuous Covalent Backbone -->
+                      <line x1="16" y1="78" x2="46" y2="78" stroke="#0F172A" stroke-width="2.8" stroke-dasharray="3,2"/>
+                      <polyline points="46,78 78,60 110,78 142,60 174,78 206,60 238,78 270,60 302,78" fill="none" stroke="#0F172A" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+                      <line x1="302" y1="78" x2="324" y2="78" stroke="#0F172A" stroke-width="2.8" stroke-dasharray="3,2"/>
+
+                      <!-- Alternating A and B attached to same chain -->
+                      <g>
+                        <circle cx="78" cy="60" r="11.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.2"/><text x="78" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFF">A</text>
+                        <circle cx="142" cy="60" r="11.5" fill="#F97316" stroke="#FFFFFF" stroke-width="2.2"/><text x="142" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFF">B</text>
+                        <circle cx="206" cy="60" r="11.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.2"/><text x="206" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFF">A</text>
+                        <circle cx="270" cy="60" r="11.5" fill="#F97316" stroke="#FFFFFF" stroke-width="2.2"/><text x="270" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFF">B</text>
+                      </g>
+
+                      <!-- Arrow pointing to covalent bond -->
+                      <line x1="174" y1="84" x2="174" y2="112" stroke="#047857" stroke-width="2.2"/>
+                      <polygon points="169,90 174,81 179,90" fill="#047857"/>
+
+                      <!-- Covalent Bond Pill -->
+                      <rect x="34" y="112" width="272" height="30" rx="15" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+                      <text x="170" y="131" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">━━ พันธะโควาเลนต์แข็งแรงเชื่อม A–B ในสายเดียว</text>
+                      <text x="170" y="157" text-anchor="middle" font-size="10.5" font-weight="600" fill="#065F46">รับแรงร่วมกันทั้งสาย A กับ B ไม่หลุดจากกัน</text>
+                    </svg>
+                  </div>
+
+                  <p class="text-slate-700 leading-relaxed">
+                    เชื่อมต่อมอนอเมอร์ A และ B ด้วย <strong>พันธะโควาเลนต์ภายในสายโซ่โมเลกุลเดียวกัน</strong> A กับ B จึงรับแรงร่วมกันและไม่หลุดออกจากกัน
+                  </p>
+                </div>
+
+                <div class="pt-2 border-t border-emerald-100 flex flex-wrap gap-1.5 text-xs font-bold">
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">🔗 พันธะโควาเลนต์แข็งแรง</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">✨ A กับ B ไม่หลุดจากกัน</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Student Export / Save Record (Original Slate/White Box + Sky Blue Buttons) -->
+          <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-heading font-bold text-slate-900 text-base">📄 บันทึกผลการทดลอง (ครบทั้ง 3 ช่วง: ทำนาย · ทดลอง · อธิบาย)</h3>
+                <p class="text-xs text-slate-500">ใช้รหัสนักเรียนแทนชื่อ-นามสกุลเพื่อความปลอดภัยของข้อมูลส่วนบุคคล (PDPA)</p>
+              </div>
+              <span id="submit-status-badge" class="hidden px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-heading font-bold">
+                ✅ ส่งผลเข้าระบบแล้ว
+              </span>
+            </div>
+
+            <!-- Summary of 3 Stages Being Recorded -->
+            <div id="summary-record-stages" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs sm:text-sm"></div>
+
+            <div class="space-y-3">
+              <div>
+                <label for="student-id-input" class="block text-sm font-semibold text-slate-700 mb-1">รหัสนักเรียน (ห้อง-เลขที่-กลุ่ม เช่น 601-05-G2)</label>
+                <input id="student-id-input" type="text" placeholder="ระบุรหัส เช่น 601-05-G2" class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-sky-500 focus:outline-none bg-white text-slate-900 font-medium" />
+                <p id="student-id-error" class="hidden text-xs font-bold text-rose-600 mt-1">⚠️ กรุณากรอกรหัสนักเรียนก่อนกดส่งผลหรือบันทึกรูปภาพครับ</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 no-print">
+                <button onclick="submitPart1Result()" class="px-5 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-heading font-bold text-sm sm:text-base transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+                  <span>📤</span>
+                  <span>ส่งผลเข้าระบบ</span>
+                </button>
+                <button onclick="saveResultAsImage()" class="px-5 py-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border-2 border-sky-300 font-heading font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-pointer">
+                  <span>🖼️</span>
+                  <span>บันทึกผลเป็นรูปภาพ (PNG)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Summary Table Copy -->
+            <div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-800">
+                    <th class="p-2.5 font-heading font-bold">การทดสอบ</th>
+                    <th class="p-2.5 font-heading font-bold text-rose-900">พอลิเมอร์ผสม (Polymer Blend)</th>
+                    <th class="p-2.5 font-heading font-bold text-emerald-900">โคพอลิเมอร์ (Copolymer)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr>
+                    <td class="p-2.5 font-bold">1. การออกแรงดึง</td>
+                    <td class="p-2.5 text-rose-700 font-medium">สายโซ่ A และ B เลื่อนไถลแยกออกจากกัน</td>
+                    <td class="p-2.5 text-emerald-700 font-medium">สายโซ่ A–B ยืดตึงรับแรงร่วมกัน ไม่แยกออก</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold">2. การหย่อนลงน้ำ</td>
+                    <td class="p-2.5 text-rose-700 font-medium">สาย A จม สาย B ลอย แยกจากกันชัดเจน</td>
+                    <td class="p-2.5 text-emerald-700 font-medium">สาย A–B จมไปด้วยกัน ไม่หลุดจากกัน</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-sm sm:text-base text-amber-950 leading-relaxed">
+            <strong>📌 ข้อควรรู้:</strong> การจม–ลอยในตอนนี้เป็นพฤติกรรมของแบบจำลอง ในวัสดุจริง โคพอลิเมอร์บางชนิด เช่น แบบบล็อก แยกเป็นกลุ่มเล็กๆ ภายในเนื้อวัสดุได้ แต่ A กับ B <strong>ไม่หลุดออกจากกัน เพราะต่อกันด้วยพันธะโควาเลนต์</strong> นี่คือจุดที่ต่างจากพอลิเมอร์ผสม
+          </div>
+
+          <!-- Bottom Actions: Home / Retest / Next Lab -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 no-print">
+            <button onclick="goToHomeNotice()" class="px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-200 font-heading font-bold text-base transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>🏠</span>
+              <span>หน้าหลัก</span>
+            </button>
+            <button onclick="retestLab()" class="px-5 py-3.5 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-900 border-2 border-sky-300 font-heading font-bold text-base transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>↺</span>
+              <span>ทดสอบซ้ำ</span>
+            </button>
+            <button onclick="goToNextLabNotice()" class="px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold text-base transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
+              <span>ไปการทดลองต่อไป</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== SAVE SUCCESS POPUP MODAL ==================== -->
+  <div id="save-success-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4 no-print" onclick="if(event.target === this) closeSaveSuccessModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full border-2 border-sky-200 shadow-2xl p-6 space-y-4 text-center">
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 text-3xl flex items-center justify-center mx-auto shadow-inner">✅</div>
+      <h3 class="font-heading font-bold text-xl text-slate-900">บันทึกผลเรียบร้อยแล้ว!</h3>
+      <p id="save-success-detail" class="text-sm sm:text-base text-slate-600 leading-relaxed"></p>
+      <div class="flex flex-col sm:flex-row justify-center gap-2 pt-2">
+        <button onclick="closeSaveSuccessModal(); saveResultAsImage();" class="px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 font-heading font-bold text-sm transition cursor-pointer">
+          🖼️ บันทึกรูปเก็บไว้ด้วย
+        </button>
+        <button onclick="closeSaveSuccessModal()" class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-heading font-bold text-sm transition cursor-pointer">
+          ตกลง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NAVIGATION NOTICE MODAL (NO ALERT) ==================== -->
+  <div id="nav-notice-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print" onclick="if(event.target === this) closeNavNotice()">
+    <div class="bg-white rounded-3xl max-w-md w-full border-2 border-sky-200 shadow-2xl p-6 space-y-4 text-center">
+      <div id="nav-notice-icon" class="text-4xl">🧪</div>
+      <h3 id="nav-notice-title" class="font-heading font-bold text-xl text-slate-900"></h3>
+      <p id="nav-notice-body" class="text-sm sm:text-base text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-center pt-2">
+        <button onclick="closeNavNotice()" class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-heading font-bold text-sm transition cursor-pointer">
+          ตกลง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MOLECULAR MAGNIFIER MODAL (3 TABS) ==================== -->
+  <div id="magnifier-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto no-print" onclick="if(event.target === this) closeMagnifier()">
+    <div class="bg-white rounded-3xl max-w-3xl w-full border-2 border-sky-300 shadow-2xl overflow-hidden my-auto">
+      <div class="bg-gradient-to-r from-sky-600 to-indigo-600 px-5 py-3.5 text-white flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🔍</span>
+          <div>
+            <h3 class="font-heading font-bold text-base sm:text-lg leading-tight">แบบจำลองระดับโมเลกุล (ไม่ตามมาตราส่วน)</h3>
+            <p class="text-xs text-sky-100">เปรียบเทียบสายโซ่หลักคาร์บอน พันธะโควาเลนต์ และแรงยึดเหนี่ยวระหว่างโมเลกุล</p>
+          </div>
+        </div>
+        <button onclick="closeMagnifier()" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-lg flex items-center justify-center transition cursor-pointer">✕</button>
+      </div>
+
+      <div class="px-5 pt-4 flex flex-wrap gap-2 justify-center">
+        <button id="mag-tab-blend" onclick="setMagnifierMode('blend')" class="px-4 py-2 rounded-xl font-heading font-bold text-sm border-2 transition cursor-pointer">ฝั่งซ้าย: พอลิเมอร์ผสม</button>
+        <button id="mag-tab-copolymer" onclick="setMagnifierMode('copolymer')" class="px-4 py-2 rounded-xl font-heading font-bold text-sm border-2 transition cursor-pointer">ฝั่งขวา: โคพอลิเมอร์</button>
+        <button id="mag-tab-both" onclick="setMagnifierMode('both')" class="px-4 py-2 rounded-xl font-heading font-bold text-sm border-2 transition cursor-pointer">เทียบ 2 ฝั่งพร้อมกัน</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="rounded-2xl border-2 border-slate-200 bg-slate-50 overflow-hidden shadow-inner">
+          <svg id="magnifier-svg" viewBox="0 0 700 320" class="w-full h-auto block"></svg>
+        </div>
+        <div id="magnifier-caption" class="rounded-2xl p-4 border-2 text-sm sm:text-base leading-relaxed"></div>
+        <div class="flex justify-end">
+          <button onclick="closeMagnifier()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-heading font-bold text-sm transition cursor-pointer">
+            ปิดหน้าต่างขยาย กลับสู่ฉากทดลอง
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+  <script>
+    // ==================== WEB AUDIO API ENGINE (SFX + 4-STYLE BGM) ====================
+    const AudioEngine = {
+      ctx: null,
+      sfxEnabled: true,
+      bgmStyle: 'off',
+      bgmInterval: null,
+      bgmStep: 0,
+      lastStretchSound: 0,
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        } catch (e) {}
+      },
+
+      playClick() {
+        if (!this.sfxEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(280, now + 0.06);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.065);
+      },
+
+      playStretch(val) {
+        if (!this.sfxEnabled) return;
+        const nowMs = performance.now();
+        if (nowMs - this.lastStretchSound < 80) return;
+        this.lastStretchSound = nowMs;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        const f = 180 + val * 3.0;
+        osc.frequency.setValueAtTime(f, now);
+        osc.frequency.exponentialRampToValueAtTime(f + 22, now + 0.07);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.085);
+      },
+
+      playSplash() {
+        if (!this.sfxEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [0.04, 0.14, 0.25].forEach((delay, idx) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          const base = 340 + idx * 115;
+          osc.frequency.setValueAtTime(base, now + delay);
+          osc.frequency.exponentialRampToValueAtTime(base * 1.85, now + delay + 0.08);
+          g.gain.setValueAtTime(0.07, now + delay);
+          g.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.09);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(now + delay);
+          osc.stop(now + delay + 0.095);
+        });
+      },
+
+      playZoom(isOpen) {
+        if (!this.sfxEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isOpen ? 300 : 720, now);
+        osc.frequency.exponentialRampToValueAtTime(isOpen ? 760 : 320, now + 0.15);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      },
+
+      playChime() {
+        if (!this.sfxEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          const start = now + i * 0.07;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.085, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.25);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.26);
+        });
+      },
+
+      playWrong() {
+        if (!this.sfxEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.linearRampToValueAtTime(175, now + 0.18);
+        gain.gain.setValueAtTime(0.085, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      },
+
+      startBGM(style) {
+        this.stopBGM();
+        this.bgmStyle = style;
+        if (style === 'off') return;
+        this.init();
+        if (!this.ctx) return;
+        this.bgmStep = 0;
+
+        if (style === 'upbeat') {
+          const melody = [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33, 523.25, 587.33, 659.25, 783.99, 1046.50, 880.00, 783.99, 659.25];
+          const bass = [130.81, 130.81, 196.00, 196.00, 220.00, 220.00, 174.61, 196.00];
+          const playStep = () => {
+            if (this.bgmStyle !== 'upbeat' || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            const step = this.bgmStep++;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(melody[step % melody.length], now);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.042, now + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.24);
+            if (step % 2 === 0) {
+              const bOsc = this.ctx.createOscillator();
+              const bG = this.ctx.createGain();
+              bOsc.type = 'sine';
+              bOsc.frequency.setValueAtTime(bass[(step / 2) % bass.length], now);
+              bG.gain.setValueAtTime(0.045, now);
+              bG.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+              bOsc.connect(bG);
+              bG.connect(this.ctx.destination);
+              bOsc.start(now);
+              bOsc.stop(now + 0.3);
+            }
+          };
+          playStep();
+          this.bgmInterval = setInterval(playStep, 210);
+        } else if (style === 'quest') {
+          const arp = [220.00, 261.63, 329.63, 440.00, 329.63, 261.63, 246.94, 329.63, 392.00, 493.88, 392.00, 329.63];
+          const bass = [110.00, 110.00, 110.00, 130.81, 146.83, 146.83, 164.81, 130.81];
+          const playStep = () => {
+            if (this.bgmStyle !== 'quest' || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            const step = this.bgmStep++;
+            const bOsc = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const bG = this.ctx.createGain();
+            bOsc.type = 'sawtooth';
+            bOsc.frequency.setValueAtTime(bass[step % bass.length], now);
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(480, now);
+            bG.gain.setValueAtTime(0.038, now);
+            bG.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+            bOsc.connect(filter);
+            filter.connect(bG);
+            bG.connect(this.ctx.destination);
+            bOsc.start(now);
+            bOsc.stop(now + 0.2);
+
+            const aOsc = this.ctx.createOscillator();
+            const aG = this.ctx.createGain();
+            aOsc.type = 'square';
+            aOsc.frequency.setValueAtTime(arp[step % arp.length], now);
+            aG.gain.setValueAtTime(0.016, now);
+            aG.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            aOsc.connect(aG);
+            aG.connect(this.ctx.destination);
+            aOsc.start(now);
+            aOsc.stop(now + 0.18);
+          };
+          playStep();
+          this.bgmInterval = setInterval(playStep, 185);
+        } else if (style === 'marimba') {
+          const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+          const pattern = [0, 2, 4, 5, 4, 2, 3, 1, 0, 4, 5, 7, 5, 4, 2, 3];
+          const playNote = () => {
+            if (this.bgmStyle !== 'marimba' || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            const noteFreq = scale[pattern[this.bgmStep % pattern.length]];
+            this.bgmStep++;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(noteFreq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.03, now + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.95);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 1.0);
+          };
+          playNote();
+          this.bgmInterval = setInterval(playNote, 680);
+        }
+      },
+
+      stopBGM() {
+        if (this.bgmInterval) {
+          clearInterval(this.bgmInterval);
+          this.bgmInterval = null;
+        }
+      }
+    };
+
+    function toggleSFX() {
+      AudioEngine.sfxEnabled = !AudioEngine.sfxEnabled;
+      const btn = document.getElementById('btn-sfx');
+      if (AudioEngine.sfxEnabled) {
+        btn.className = 'px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer';
+        btn.innerHTML = '<span>🔊</span><span>เสียงประกอบ: เปิด</span>';
+        AudioEngine.playClick();
+      } else {
+        btn.className = 'px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-300 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer';
+        btn.innerHTML = '<span>🔇</span><span>เสียงประกอบ: ปิด</span>';
+      }
+    }
+
+    function changeBGM(style) {
+      AudioEngine.startBGM(style);
+    }
+
+    // ==================== EXPLAIN QUESTIONS (3 ITEMS) ====================
+    const EXPLAIN_QUESTIONS = [
+      {
+        question: '1. จากผลการทดลอง เหตุใดฝั่งพอลิเมอร์ผสม (Polymer Blend) จึงแยกออกจากกันเมื่อได้รับแรงดึงหรือหย่อนลงน้ำ ในขณะที่ A กับ B ในฝั่งโคพอลิเมอร์ยังคงติดกัน?',
+        options: [
+          {
+            id: 'a',
+            text: 'พอลิเมอร์ผสมเกิดจากการผสมสายโซ่ A และ B เชิงกายภาพ ยึดเหนี่ยวด้วยแรงระหว่างโมเลกุลอย่างอ่อน ไม่มีพันธะโควาเลนต์เชื่อมระหว่างสาย จึงแยกส่วนได้ ต่างจากโคพอลิเมอร์ที่เชื่อมด้วยพันธะโควาเลนต์ภายในสายโซ่เดียวกัน',
+            correct: true,
+            explanation: 'ถูกต้อง! การเชื่อมด้วยพันธะโควาเลนต์ภายในสายโซ่โมเลกุลเดียวกันคือหัวใจสำคัญที่ทำให้ A กับ B ในโคพอลิเมอร์ไม่หลุดออกจากกัน'
+          },
+          {
+            id: 'b',
+            text: 'เพราะฝั่งพอลิเมอร์ผสมมีสัดส่วนของสาร A และสาร B ไม่เท่ากับ 50 : 50',
+            correct: false,
+            hint: 'ทั้งสองฝั่งมีสัดส่วนสาร A : B เท่ากันคือ 50 : 50 ลองสังเกตชนิดของแรงยึดเหนี่ยวระหว่างสายโซ่ในภาพขยายระดับโมเลกุล'
+          },
+          {
+            id: 'c',
+            text: 'เพราะสาร B ในฝั่งโคพอลิเมอร์มีความหนาแน่นเพิ่มขึ้นจนมากกว่าน้ำ',
+            correct: false,
+            hint: 'สาร B ยังคงมีสมบัติเดิม แต่ไม่ลอยแยกออกไปเพราะถูกยึดติดกับหน่วย A ด้วยพันธะโควาเลนต์ในสายโซ่เดียวกัน'
+          }
+        ]
+      },
+      {
+        question: '2. หากโรงงานนำเม็ดพลาสติกโฮโมพอลิเมอร์ A และโฮโมพอลิเมอร์ B มาหลอมเหลวปั่นผสมรวมกันแล้วอัดขึ้นรูปใหม่โดยไม่เกิดปฏิกิริยาเคมี ชิ้นงานที่ได้จัดเป็น “โคพอลิเมอร์” หรือไม่?',
+        options: [
+          {
+            id: 'a',
+            text: 'เป็นโคพอลิเมอร์ เพราะมีพอลิเมอร์ 2 ชนิดปะปนอยู่ในชิ้นงานเดียวกัน',
+            correct: false,
+            hint: 'การหลอมผสมเชิงกายภาพไม่ได้ทำให้เกิดพันธะโควาเลนต์เชื่อมระหว่างมอนอเมอร์ต่างชนิดในสายโซ่เดียวกัน'
+          },
+          {
+            id: 'b',
+            text: 'ไม่เป็นโคพอลิเมอร์ แต่จัดเป็นพอลิเมอร์ผสม (Polymer Blend) เพราะไม่ได้เกิดปฏิกิริยาพอลิเมอไรเซชันเชื่อมมอนอเมอร์ด้วยพันธะโควาเลนต์ในสายโซ่เดียวกัน',
+            correct: true,
+            explanation: 'ยอดเยี่ยมมาก! จำหลักการสำคัญนี้ไว้ให้แม่น: Polymer Blend ≠ Copolymer'
+          },
+          {
+            id: 'c',
+            text: 'เป็นโคพอลิเมอร์ก็ต่อเมื่อใช้ความร้อนสูงกว่า 200 °C',
+            correct: false,
+            hint: 'การให้ความร้อนเพื่อหลอมพอลิเมอร์เป็นการเปลี่ยนแปลงทางกายภาพ ไม่ใช่ปฏิกิริยาพอลิเมอไรเซชันของมอนอเมอร์'
+          }
+        ]
+      },
+      {
+        question: '3. พิจารณาแบบจำลองโครงสร้างทั้ง 3 แบบต่อไปนี้:\n• แบบที่ 1: —A—A—A— ปะปนอยู่กับ —B—B—B— ในชิ้นงานเดียวกัน\n• แบบที่ 2: —A—B—A—B— (เชื่อมในสายโซ่เดียว)\n• แบบที่ 3: —A—A—B—B— (เชื่อมในสายโซ่เดียว)\nแบบจำลองใด “ไม่ใช่” โคพอลิเมอร์?',
+        options: [
+          {
+            id: 'a',
+            text: 'แบบที่ 1 เพราะสายโซ่ A และสายโซ่ B แยกสายกัน ไม่ได้เชื่อมต่อกันด้วยพันธะโควาเลนต์เป็นสายโซ่เดียวกัน',
+            correct: true,
+            explanation: 'ถูกต้องสมบูรณ์! ทั้งแบบที่ 2 (แบบสลับ) และแบบที่ 3 (แบบบล็อก) ต่างเชื่อมต่อมอนอเมอร์ A และ B ในสายโซ่เดียวกันจึงเป็นโคพอลิเมอร์ ส่วนแบบที่ 1 คือพอลิเมอร์ผสม'
+          },
+          {
+            id: 'b',
+            text: 'แบบที่ 3 เพราะไม่ได้จัดเรียงสลับกันทีละหน่วย',
+            correct: false,
+            hint: 'แบบที่ 3 คือโคพอลิเมอร์แบบบล็อก ซึ่งเชื่อมต่อด้วยพันธะโควาเลนต์ภายในสายโซ่เดียวกัน'
+          },
+          {
+            id: 'c',
+            text: 'เป็นโคพอลิเมอร์ทั้งหมดทุกแบบ เพราะมีทั้ง A และ B',
+            correct: false,
+            hint: 'ลองสังเกตแบบที่ 1 อีกครั้งว่าสาย A และสาย B มีพันธะเชื่อมติดกันเป็นสายเดียวหรือไม่'
+          }
+        ]
+      }
+    ];
+
+    // ==================== STATE ====================
+    const state = {
+      currentStage: 'predict', // 'predict' | 'observe' | 'explain' | 'summary'
+      stars: { predict: false, observe: false, explain: false },
+      prediction: null,
+      testMode: 'tensile', // 'tensile' | 'water'
+      speed: 1,
+      tensileVal: 0,
+      waterProgress: 0,
+      waterTarget: 0,
+      animTime: 0,
+      missions: { tensile80: false, water: false, magnifier: false },
+      magnifierOpen: false,
+      magnifierMode: 'blend',
+      explainIndex: 0,
+      explainSolved: [false, false, false],
+      explainWrongCounts: [0, 0, 0]
+    };
+
+    // ==================== STEPPER & NAVIGATION ====================
+    function updateStepperUI() {
+      const stages = [
+        { id: 'predict', btn: 'step-btn-1', star: 'star-1', done: state.stars.predict, unlocked: true },
+        { id: 'observe', btn: 'step-btn-2', star: 'star-2', done: state.stars.observe, unlocked: state.stars.predict },
+        { id: 'explain', btn: 'step-btn-3', star: 'star-3', done: state.stars.explain, unlocked: state.stars.observe }
+      ];
+      stages.forEach(s => {
+        const btn = document.getElementById(s.btn);
+        const star = document.getElementById(s.star);
+        star.textContent = s.done ? '⭐' : (s.unlocked ? '☆' : '🔒');
+        btn.disabled = !s.unlocked;
+
+        const isActive = state.currentStage === s.id || (state.currentStage === 'summary' && s.id === 'explain');
+        if (!s.unlocked) {
+          btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-heading font-semibold transition text-slate-400 opacity-60 cursor-not-allowed';
+        } else if (isActive) {
+          btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-heading font-bold transition bg-sky-600 text-white shadow-sm cursor-pointer';
+        } else if (s.done) {
+          btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-heading font-semibold transition bg-amber-50 text-amber-900 hover:bg-amber-100 cursor-pointer';
+        } else {
+          btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-heading font-semibold transition text-slate-600 hover:bg-slate-200 cursor-pointer';
+        }
+      });
+    }
+
+    function goToStage(stage) {
+      if (stage === 'observe' && !state.stars.predict) return;
+      if (stage === 'explain' && !state.stars.observe) return;
+
+      state.currentStage = stage;
+      document.getElementById('predict-modal').classList.toggle('hidden', stage !== 'predict');
+      document.getElementById('explain-modal').classList.toggle('hidden', stage !== 'explain');
+      document.getElementById('observe-section').classList.toggle('hidden', stage === 'summary');
+      document.getElementById('summary-section').classList.toggle('hidden', stage !== 'summary');
+
+      if (stage === 'explain') {
+        if (state.explainSolved.every(Boolean)) {
+          state.explainIndex = 0;
+          state.explainSolved = [false, false, false];
+          state.explainWrongCounts = [0, 0, 0];
+        }
+        renderExplainQuestion();
+      } else if (stage === 'summary') {
+        renderSummaryPrediction();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      updateStepperUI();
+    }
+
+    function selectPrediction(choice) {
+      AudioEngine.playChime();
+      state.prediction = choice;
+      state.stars.predict = true;
+      goToStage('observe');
+    }
+
+    function closeExplainModal() {
+      AudioEngine.playClick();
+      goToStage('observe');
+    }
+
+    function resetAll() {
+      AudioEngine.playClick();
+      state.stars = { predict: false, observe: false, explain: false };
+      state.prediction = null;
+      state.testMode = 'tensile';
+      state.tensileVal = 0;
+      state.waterProgress = 0;
+      state.waterTarget = 0;
+      state.missions = { tensile80: false, water: false, magnifier: false };
+      state.explainIndex = 0;
+      state.explainSolved = [false, false, false];
+      state.explainWrongCounts = [0, 0, 0];
+      document.getElementById('tensile-slider').value = 0;
+      document.getElementById('tensile-value-badge').textContent = '0% (0 N)';
+      document.getElementById('submit-status-badge').classList.add('hidden');
+      ['cell-t-blend', 'cell-t-copoly', 'cell-w-blend', 'cell-w-copoly'].forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = 'ยังไม่ได้ทดสอบ';
+        el.className = 'p-3 text-slate-400 italic';
+      });
+      ['cell-t-note', 'cell-w-note'].forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = '-';
+        el.className = 'p-3 text-slate-400 italic';
+      });
+      document.getElementById('row-tensile').className = 'transition-colors';
+      document.getElementById('row-water').className = 'transition-colors';
+      switchTestMode('tensile', false);
+      updateMissionsUI();
+      goToStage('predict');
+    }
+
+    function retestLab() {
+      AudioEngine.playClick();
+      state.tensileVal = 0;
+      state.waterProgress = 0;
+      state.waterTarget = 0;
+      document.getElementById('tensile-slider').value = 0;
+      document.getElementById('tensile-value-badge').textContent = '0% (0 N)';
+      goToStage('observe');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== LAB CONTROLS & AUTO TABLE ====================
+    function switchTestMode(mode, playSound = true) {
+      if (playSound) AudioEngine.playClick();
+      state.testMode = mode;
+      const isTensile = mode === 'tensile';
+
+      document.getElementById('controls-tensile').classList.toggle('hidden', !isTensile);
+      document.getElementById('controls-water').classList.toggle('hidden', isTensile);
+
+      document.getElementById('tab-mode-tensile').className = isTensile
+        ? 'p-3 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-900 font-heading font-bold text-xs sm:text-sm transition text-center cursor-pointer'
+        : 'p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-heading font-bold text-xs sm:text-sm transition text-center cursor-pointer';
+
+      document.getElementById('tab-mode-water').className = !isTensile
+        ? 'p-3 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-900 font-heading font-bold text-xs sm:text-sm transition text-center cursor-pointer'
+        : 'p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-heading font-bold text-xs sm:text-sm transition text-center cursor-pointer';
+
+      document.getElementById('stage-title').innerHTML = isTensile
+        ? '<span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-sm">↔️</span><span>ฉากจำลองการทดลอง: การออกแรงดึง (0–100 N)</span>'
+        : '<span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-sm">💧</span><span>ฉากจำลองการทดลอง: การหย่อนลงบีกเกอร์น้ำ (600 mL)</span>';
+
+      updateNarration();
+      renderLabSVG();
+    }
+
+    function setSpeed(spd) {
+      AudioEngine.playClick();
+      state.speed = spd;
+      document.getElementById('speed-05').className = spd === 0.5
+        ? 'px-2.5 py-1 rounded-lg font-semibold transition bg-sky-600 text-white cursor-pointer'
+        : 'px-2.5 py-1 rounded-lg font-semibold transition text-slate-600 hover:bg-slate-200 cursor-pointer';
+      document.getElementById('speed-10').className = spd === 1
+        ? 'px-2.5 py-1 rounded-lg font-semibold transition bg-sky-600 text-white cursor-pointer'
+        : 'px-2.5 py-1 rounded-lg font-semibold transition text-slate-600 hover:bg-slate-200 cursor-pointer';
+    }
+
+    function onTensileChange(val) {
+      state.tensileVal = Number(val);
+      document.getElementById('tensile-value-badge').textContent = `${state.tensileVal}% (${state.tensileVal} N)`;
+      AudioEngine.playStretch(state.tensileVal);
+      if (state.tensileVal >= 80 && !state.missions.tensile80) {
+        state.missions.tensile80 = true;
+        recordAutoTable('tensile');
+        updateMissionsUI();
+      }
+      updateNarration();
+      renderLabSVG();
+    }
+
+    function resetTensile() {
+      AudioEngine.playClick();
+      state.tensileVal = 0;
+      document.getElementById('tensile-slider').value = 0;
+      document.getElementById('tensile-value-badge').textContent = '0% (0 N)';
+      updateNarration();
+      renderLabSVG();
+    }
+
+    function dropIntoWater() {
+      AudioEngine.playSplash();
+      state.waterTarget = 1;
+      if (!state.missions.water) {
+        state.missions.water = true;
+        recordAutoTable('water');
+        updateMissionsUI();
+      }
+      updateNarration();
+    }
+
+    function liftFromWater() {
+      AudioEngine.playClick();
+      state.waterTarget = 0;
+      updateNarration();
+    }
+
+    function recordAutoTable(type) {
+      if (type === 'tensile') {
+        document.getElementById('row-tensile').className = 'bg-sky-50/50 transition-colors';
+        const b = document.getElementById('cell-t-blend');
+        const c = document.getElementById('cell-t-copoly');
+        const n = document.getElementById('cell-t-note');
+        b.className = 'p-3 font-semibold text-rose-700';
+        b.textContent = '❌ สายโซ่ A และ B เลื่อนไถลแยกออกจากกันเป็น 2 ส่วน';
+        c.className = 'p-3 font-semibold text-emerald-700';
+        c.textContent = '✅ สายโซ่ A–B ยืดตึงรับแรงร่วมกัน ไม่แยกออกจากกัน';
+        n.className = 'p-3 text-slate-700';
+        n.textContent = 'พอลิเมอร์ผสมยึดเหนี่ยวด้วยแรงระหว่างโมเลกุลอย่างอ่อน ส่วนโคพอลิเมอร์เชื่อมด้วยพันธะโควาเลนต์ในสายโซ่เดียวกัน';
+      } else {
+        document.getElementById('row-water').className = 'bg-sky-50/50 transition-colors';
+        const b = document.getElementById('cell-w-blend');
+        const c = document.getElementById('cell-w-copoly');
+        const n = document.getElementById('cell-w-note');
+        b.className = 'p-3 font-semibold text-rose-700';
+        b.textContent = '❌ แยกจากกัน: สายโซ่ A จมก้นบีกเกอร์ / สายโซ่ B ลอยผิวน้ำ';
+        c.className = 'p-3 font-semibold text-emerald-700';
+        c.textContent = '✅ ไม่แยกจากกัน: สายโซ่ A–B จมลงไปด้วยกันทั้งสาย ส่วน B โค้งขึ้น';
+        n.className = 'p-3 text-slate-700';
+        n.textContent = 'ในแบบจำลองนี้ A หนาแน่นกว่าน้ำ B หนาแน่นน้อยกว่าน้ำ สายที่ไม่มีพันธะโควาเลนต์เชื่อมกันจึงแยกไปคนละทาง';
+      }
+    }
+
+    function updateNarration() {
+      const nar = document.getElementById('narration-text');
+      if (state.testMode === 'tensile') {
+        if (state.tensileVal === 0) {
+          nar.textContent = 'โหมดออกแรงดึง (0 N): ลากแถบด้านขวาเพิ่มแรงดึงจนถึง 80–100 N เพื่อเทียบการยึดเหนี่ยวของทั้งสองฝั่ง';
+        } else if (state.tensileVal < 65) {
+          nar.textContent = `กำลังออกแรงดึง (${state.tensileVal} N): สังเกตฝั่งซ้ายที่สาย A และสาย B เริ่มเลื่อนไถลแยกตัวออกจากกัน`;
+        } else {
+          nar.textContent = `แรงดึงสูง (${state.tensileVal} N): พอลิเมอร์ผสมแยกออกจากกันชัดเจน ส่วนโคพอลิเมอร์ทั้ง 5 สายโซ่ยืดตึงรับแรงร่วมกันไม่แยกออก`;
+        }
+      } else {
+        if (state.waterTarget === 0 && state.waterProgress < 0.1) {
+          nar.textContent = 'โหมดบีกเกอร์น้ำ: กดปุ่ม "หย่อนทั้ง 2 ฝั่งลงบีกเกอร์น้ำ" เพื่อสังเกตว่าสายใดจมหรือลอยตามความหนาแน่น';
+        } else if (state.waterProgress < 0.75) {
+          nar.textContent = 'กำลังหย่อนลงในน้ำ... สังเกตพฤติกรรมของสายสีน้ำเงิน (A หนาแน่นกว่าน้ำ) และสายสีส้ม (B หนาแน่นน้อยกว่าน้ำ)';
+        } else {
+          nar.textContent = 'ผลในบีกเกอร์น้ำ: พอลิเมอร์ผสม สาย A จม สาย B ลอย แยกจากกันชัดเจน ส่วนโคพอลิเมอร์ A กับ B จมไปด้วยกันทั้งสาย ไม่หลุดจากกัน';
+        }
+      }
+    }
+
+    function updateMissionsUI() {
+      const list = [
+        { done: state.missions.tensile80, li: 'mission-1', icon: 'mission-icon-1', num: '1' },
+        { done: state.missions.water, li: 'mission-2', icon: 'mission-icon-2', num: '2' },
+        { done: state.missions.magnifier, li: 'mission-3', icon: 'mission-icon-3', num: '3' }
+      ];
+      let doneCount = 0;
+      list.forEach(item => {
+        if (item.done) doneCount++;
+        const li = document.getElementById(item.li);
+        const icon = document.getElementById(item.icon);
+        if (item.done) {
+          li.className = 'flex items-start gap-2.5 p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 transition';
+          icon.className = 'w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5';
+          icon.textContent = '✓';
+        } else {
+          li.className = 'flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 transition';
+          icon.className = 'w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5';
+          icon.textContent = item.num;
+        }
+      });
+
+      document.getElementById('mission-counter').textContent = `${doneCount} / 3`;
+      const btn = document.getElementById('btn-go-explain');
+      if (doneCount === 3) {
+        if (!state.stars.observe) AudioEngine.playChime();
+        state.stars.observe = true;
+        updateStepperUI();
+        btn.disabled = false;
+        btn.className = 'w-full py-3 px-4 rounded-2xl font-heading font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-md cursor-pointer';
+        btn.innerHTML = '<span>ไปช่วงที่ 3: อธิบายสิ่งที่สังเกตเห็น (3 ข้อ) →</span>';
+      } else {
+        btn.disabled = true;
+        btn.className = 'w-full py-3 px-4 rounded-2xl font-heading font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-slate-200 text-slate-500 cursor-not-allowed';
+        btn.innerHTML = '<span>🔒 ทำภารกิจให้ครบ 3 ข้อเพื่อไปช่วงอธิบาย</span>';
+      }
+    }
+
+    // ==================== SVG EXPERIMENT RENDERER ====================
+    function buildSmoothPath(pts) {
+      if (pts.length < 2) return '';
+      let d = `M ${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const xc = ((pts[i][0] + pts[i + 1][0]) / 2).toFixed(1);
+        const yc = ((pts[i][1] + pts[i + 1][1]) / 2).toFixed(1);
+        d += ` Q ${pts[i][0].toFixed(1)},${pts[i][1].toFixed(1)} ${xc},${yc}`;
+      }
+      const last = pts[pts.length - 1];
+      return d + ` L ${last[0].toFixed(1)},${last[1].toFixed(1)}`;
+    }
+
+    function renderLabSVG() {
+      const svg = document.getElementById('lab-svg');
+      if (!svg) return;
+      const t = state.animTime;
+      let html = `
+        <rect width="400" height="360" fill="#FFFDF7"/>
+        <rect x="400" width="400" height="360" fill="#F8FBFF"/>
+        <line x1="400" y1="0" x2="400" y2="360" stroke="#CBD5E1" stroke-width="3" stroke-dasharray="8,6"/>
+      `;
+
+      if (state.testMode === 'tensile') {
+        const p = state.tensileVal / 100;
+        const vib = p > 0.6 ? (p - 0.6) * 4.2 : 0;
+        const aLen = 18 + p * 34;
+        const aStr = (3 + p * 3.5).toFixed(1);
+        const aOp = (0.2 + p * 0.8).toFixed(2);
+        const aCol = p > 0.6 ? '#DC2626' : '#0284C7';
+
+        html += `
+          <g opacity="${aOp}" stroke="${aCol}" stroke-width="${aStr}" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M 55,180 L ${55 - aLen},180 M ${55 - aLen + 10},171 L ${55 - aLen},180 L ${55 - aLen + 10},189"/>
+            <path d="M 345,180 L ${345 + aLen},180 M ${345 + aLen - 10},171 L ${345 + aLen},180 L ${345 + aLen - 10},189"/>
+            <path d="M 455,180 L ${455 - aLen},180 M ${455 - aLen + 10},171 L ${455 - aLen},180 L ${455 - aLen + 10},189"/>
+            <path d="M 745,180 L ${745 + aLen},180 M ${745 + aLen - 10},171 L ${745 + aLen},180 L ${745 + aLen - 10},189"/>
+          </g>
+        `;
+
+        const shX = p * 80;
+        const shY = p * 22;
+        const bCfg = [{ y: -46, ph: 0.2, am: 22 }, { y: 2, ph: 2.1, am: 26 }, { y: 48, ph: 4.0, am: 20 }];
+        const oCfg = [{ y: -34, ph: 1.4, am: 24 }, { y: 14, ph: 3.3, am: 23 }, { y: 56, ph: 5.1, am: 18 }];
+        for (let idx = 0; idx < 3; idx++) {
+          const bPts = [0, 1, 2, 3, 4, 5].map(i => [
+            115 + i * 32 - shX + Math.sin(t * 18 + i + idx) * vib,
+            180 + bCfg[idx].y - shY + Math.sin(i * 1.45 + bCfg[idx].ph) * bCfg[idx].am * (1 - p * 0.45) + Math.cos(t * 21 + i) * vib
+          ]);
+          const oPts = [0, 1, 2, 3, 4, 5].map(i => [
+            125 + i * 32 + shX + Math.sin(t * 18 + i + idx + 5) * vib,
+            180 + oCfg[idx].y + shY + Math.cos(i * 1.35 + oCfg[idx].ph) * oCfg[idx].am * (1 - p * 0.45) + Math.cos(t * 21 + i) * vib
+          ]);
+          html += `<path d="${buildSmoothPath(bPts)}" fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round" opacity="0.92"/>`;
+          html += `<path d="${buildSmoothPath(oPts)}" fill="none" stroke="#F97316" stroke-width="10" stroke-linecap="round" opacity="0.92"/>`;
+        }
+
+        const sx = 490 - p * 35;
+        const ex = 710 + p * 35;
+        const cCfg = [
+          { y: -68, ph: 0.5, am: 20 },
+          { y: -34, ph: 2.3, am: 22 },
+          { y: 0, ph: 4.1, am: 24 },
+          { y: 34, ph: 1.2, am: 22 },
+          { y: 68, ph: 3.4, am: 20 }
+        ];
+        cCfg.forEach((cfg, idx) => {
+          const pts = [0, 1, 2, 3, 4, 5, 6].map(i => [
+            sx + (i / 6) * (ex - sx) + Math.sin(t * 18 + i) * vib * 0.4,
+            180 + cfg.y * (1 - p * 0.18) + Math.sin(i * 1.4 + cfg.ph) * cfg.am * (1 - p * 0.85) + Math.cos(t * 21 + i) * vib,
+            (i + idx) % 2 === 0 ? 'A' : 'B'
+          ]);
+          for (let i = 0; i < pts.length - 1; i++) {
+            html += `<line x1="${pts[i][0].toFixed(1)}" y1="${pts[i][1].toFixed(1)}" x2="${pts[i + 1][0].toFixed(1)}" y2="${pts[i + 1][1].toFixed(1)}" stroke="${pts[i][2] === 'A' ? '#2563EB' : '#F97316'}" stroke-width="10" stroke-linecap="round"/>`;
+          }
+        });
+
+        if (p >= 0.65) {
+          html += `<rect x="115" y="318" width="170" height="28" rx="14" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.6"/><text x="200" y="336.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B91C1C">❌ แยกออกจากกัน</text>`;
+          html += `<rect x="505" y="318" width="190" height="28" rx="14" fill="#DCFCE7" stroke="#10B981" stroke-width="1.6"/><text x="600" y="336.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">✅ A กับ B ไม่หลุดจากกัน</text>`;
+        }
+      } else {
+        const p = state.waterProgress;
+        const wAmp = 3.5 + (p > 0.05 && p < 0.95 ? 4.2 : 0);
+        const w1 = 128 + Math.sin(t * 3.5) * wAmp;
+        const w2 = 128 - Math.sin(t * 3.5) * wAmp;
+
+        [80, 480].forEach((bx, bi) => {
+          html += `<rect x="${bx + 6}" y="128" width="228" height="196" rx="8" fill="#BAE6FD" fill-opacity="0.58"/>`;
+          html += `<path d="M${bx + 6},128 Q${bx + 63},${w1.toFixed(1)} ${bx + 120},128 T${bx + 234},${w2.toFixed(1)}" fill="none" stroke="#38BDF8" stroke-width="3.5"/>`;
+          if (p > 0.2) {
+            for (let k = 0; k < 5; k++) {
+              const cyc = (t * 0.5 + k * 0.19 + bi * 0.3) % 1;
+              html += `<circle cx="${(bx + 35 + ((k * 41) % 165) + Math.sin(t * 4 + k) * 4).toFixed(1)}" cy="${(314 - cyc * 176).toFixed(1)}" r="${2.5 + (k % 3)}" fill="#FFF" fill-opacity="${((1 - cyc) * 0.65).toFixed(2)}" stroke="#38BDF8"/>`;
+            }
+          }
+          html += `<path d="M${bx},65 L${bx + 6},75 L${bx + 6},320 Q${bx + 6},328 ${bx + 16},328 L${bx + 224},328 Q${bx + 234},328 ${bx + 234},320 L${bx + 234},75 L${bx + 240},65" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+          html += `<line x1="${bx + 210}" y1="175" x2="${bx + 228}" y2="175" stroke="#64748B" stroke-width="2"/><line x1="${bx + 215}" y1="225" x2="${bx + 228}" y2="225" stroke="#64748B" stroke-width="2"/><line x1="${bx + 210}" y1="275" x2="${bx + 228}" y2="275" stroke="#64748B" stroke-width="2"/>`;
+        });
+
+        for (let idx = 0; idx < 3; idx++) {
+          const aBaseY = 82 + idx * 7 + p * (200 - idx * 3);
+          const bBaseY = 82 + idx * 7 + p * (58 + idx * 5) + Math.sin(t * 3 + idx) * p * 4;
+          const aPts = [0, 1, 2, 3, 4].map(i => [122 + i * 38 + Math.sin(t * 1.8 + i + idx) * p * 1.5, aBaseY + Math.sin(i * 1.6 + idx * 2) * 7]);
+          const bPts = [0, 1, 2, 3, 4].map(i => [122 + i * 38 + Math.sin(t * 2.5 + i + idx) * p * 2.2, bBaseY + Math.cos(i * 1.5 + idx * 2) * 7]);
+          html += `<path d="${buildSmoothPath(aPts)}" fill="none" stroke="#2563EB" stroke-width="8.5" stroke-linecap="round"/>`;
+          html += `<path d="${buildSmoothPath(bPts)}" fill="none" stroke="#F97316" stroke-width="8.5" stroke-linecap="round"/>`;
+        }
+
+        for (let idx = 0; idx < 5; idx++) {
+          const cBaseY = 82 + idx * 7 + p * (178 + idx * 3);
+          const cPts = [0, 1, 2, 3, 4, 5].map(i => [520 + i * 32 + Math.sin(t * 2.1 + i + idx) * p * 1.8, cBaseY + Math.sin(i * 1.5 + idx * 1.8) * 8 * (1 - p * 0.7) + ((i + idx) % 2 === 0 ? p * 12 : -p * (26 + Math.sin(t * 2.4 + i + idx) * 4)), (i + idx) % 2 === 0 ? 'A' : 'B']);
+          for (let i = 0; i < cPts.length - 1; i++) {
+            html += `<line x1="${cPts[i][0].toFixed(1)}" y1="${cPts[i][1].toFixed(1)}" x2="${cPts[i + 1][0].toFixed(1)}" y2="${cPts[i + 1][1].toFixed(1)}" stroke="${cPts[i][2] === 'A' ? '#2563EB' : '#F97316'}" stroke-width="8.5" stroke-linecap="round"/>`;
+          }
+        }
+
+        if (p > 0.75) {
+          html += `<rect x="115" y="96" width="170" height="25" rx="12.5" fill="#FFF" fill-opacity="0.95" stroke="#FB923C" stroke-width="1.8"/><text x="200" y="113" text-anchor="middle" font-size="12.5" font-weight="700" fill="#C2410C">สาย B (3 เส้น) ลอยผิวน้ำ</text>`;
+          html += `<rect x="108" y="298" width="184" height="25" rx="12.5" fill="#FFF" fill-opacity="0.95" stroke="#60A5FA" stroke-width="1.8"/><text x="200" y="315" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1D4ED8">สาย A (3 เส้น) จมก้นบีกเกอร์</text>`;
+          html += `<rect x="498" y="150" width="204" height="28" rx="14" fill="#FFF" fill-opacity="0.95" stroke="#10B981" stroke-width="2"/><text x="600" y="168.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">A กับ B จมไปด้วยกัน (5 สาย)</text>`;
+        }
+      }
+
+      svg.innerHTML = html;
+    }
+
+    // ==================== MOLECULAR MAGNIFIER (3 TABS) ====================
+    function buildScientificChainSVG({ startX, stepX, count, yEven, yOdd, groupDir, groups, backboneColor, groupRadius, showCarbonLabels }) {
+      const nodes = [];
+      for (let i = 0; i < count; i++) {
+        nodes.push({ x: startX + i * stepX, y: i % 2 === 0 ? yEven : yOdd, isSub: i % 2 === 1 });
+      }
+      let svg = '';
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      const leftEndY = first.y === yEven ? yOdd : yEven;
+      const rightEndY = last.y === yEven ? yOdd : yEven;
+
+      svg += `<line x1="${(first.x - stepX * 0.65).toFixed(1)}" y1="${((first.y + leftEndY) / 2).toFixed(1)}" x2="${first.x.toFixed(1)}" y2="${first.y.toFixed(1)}" stroke="${backboneColor}" stroke-width="3" stroke-dasharray="4,3"/>`;
+      svg += `<text x="${(first.x - stepX * 0.95).toFixed(1)}" y="${(((first.y + leftEndY) / 2) + 4).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="700" fill="#64748B">···</text>`;
+      svg += `<line x1="${last.x.toFixed(1)}" y1="${last.y.toFixed(1)}" x2="${(last.x + stepX * 0.65).toFixed(1)}" y2="${((last.y + rightEndY) / 2).toFixed(1)}" stroke="${backboneColor}" stroke-width="3" stroke-dasharray="4,3"/>`;
+      svg += `<text x="${(last.x + stepX * 0.95).toFixed(1)}" y="${(((last.y + rightEndY) / 2) + 4).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="700" fill="#64748B">···</text>`;
+      svg += `<polyline points="${nodes.map(n => `${n.x.toFixed(1)},${n.y.toFixed(1)}`).join(' ')}" fill="none" stroke="${backboneColor}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+      let gIdx = 0;
+      nodes.forEach((n, i) => {
+        if (n.isSub) {
+          const gType = groups[gIdx++ % groups.length];
+          const gY = n.y + groupDir * (groupRadius + 16);
+          const col = gType === 'A' ? '#2563EB' : '#F97316';
+          svg += `<line x1="${n.x.toFixed(1)}" y1="${n.y.toFixed(1)}" x2="${n.x.toFixed(1)}" y2="${gY.toFixed(1)}" stroke="#334155" stroke-width="3.5"/>`;
+          svg += `<circle cx="${n.x.toFixed(1)}" cy="${gY.toFixed(1)}" r="${groupRadius}" fill="${col}" stroke="#FFFFFF" stroke-width="2.5"/>`;
+          svg += `<text x="${n.x.toFixed(1)}" y="${(gY + 5).toFixed(1)}" text-anchor="middle" font-size="${groupRadius > 12 ? 14 : 11}" font-weight="700" fill="#FFFFFF">${gType}</text>`;
+        }
+        svg += `<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="4.5" fill="#1E293B" stroke="#FFFFFF" stroke-width="1.2"/>`;
+        if (showCarbonLabels && i < 4) {
+          const lY = n.isSub ? (n.y - groupDir * 15) : (n.y + groupDir * 14);
+          svg += `<text x="${n.x.toFixed(1)}" y="${lY.toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">${n.isSub ? 'CH' : 'CH₂'}</text>`;
+        }
+      });
+      return { svg, nodes };
+    }
+
+    function openMagnifier(mode) {
+      AudioEngine.playZoom(true);
+      state.magnifierOpen = true;
+      document.getElementById('magnifier-modal').classList.remove('hidden');
+      if (!state.missions.magnifier) {
+        state.missions.magnifier = true;
+        updateMissionsUI();
+      }
+      setMagnifierMode(mode, false);
+    }
+
+    function closeMagnifier() {
+      AudioEngine.playZoom(false);
+      state.magnifierOpen = false;
+      document.getElementById('magnifier-modal').classList.add('hidden');
+    }
+
+    function setMagnifierMode(mode, playSound = true) {
+      if (playSound) AudioEngine.playClick();
+      state.magnifierMode = mode;
+
+      document.getElementById('mag-tab-blend').className = `px-4 py-2 rounded-xl font-heading font-bold text-sm border-2 transition cursor-pointer ${mode === 'blend' ? 'border-rose-500 bg-rose-50 text-rose-900' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}`;
+      document.getElementById('mag-tab-copolymer').className = `px-4 py-2 rounded-xl font-heading font-bold text-sm border-2 transition cursor-pointer ${mode === 'copolymer' ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}`;
+      document.getElementById('mag-tab-both').className = `px-4 py-2 rounded-xl font-heading font-bold text-sm border-2 transition cursor-pointer ${mode === 'both' ? 'border-sky-500 bg-sky-50 text-sky-900' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}`;
+
+      const svg = document.getElementById('magnifier-svg');
+      const cap = document.getElementById('magnifier-caption');
+
+      if (mode === 'blend') {
+        const chainA = buildScientificChainSVG({ startX: 95, stepX: 51, count: 11, yEven: 118, yOdd: 100, groupDir: -1, groups: ['A'], backboneColor: '#1E40AF', groupRadius: 14, showCarbonLabels: true });
+        const chainB = buildScientificChainSVG({ startX: 95, stepX: 51, count: 11, yEven: 204, yOdd: 222, groupDir: 1, groups: ['B'], backboneColor: '#C2410C', groupRadius: 14, showCarbonLabels: true });
+        const imf = [146, 248, 350, 452, 554].map(x => `<line x1="${x}" y1="126" x2="${x}" y2="196" stroke="#94A3B8" stroke-width="2" stroke-dasharray="3,4"/>`).join('');
+        svg.innerHTML = `
+          <rect width="700" height="320" fill="#FFFDF7"/>
+          <rect x="115" y="10" width="470" height="32" rx="16" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.8"/>
+          <text x="350" y="31" text-anchor="middle" font-size="14" font-weight="700" fill="#B91C1C">พอลิเมอร์ผสม (Polymer Blend): สายโซ่โฮโมพอลิเมอร์ A และ B แยกสายกัน</text>
+          <text x="16" y="74" font-size="11.5" font-weight="700" fill="#1D4ED8">โฮโมพอลิเมอร์ A</text>
+          <text x="16" y="256" font-size="11.5" font-weight="700" fill="#C2410C">โฮโมพอลิเมอร์ B</text>
+          ${chainA.svg}${imf}${chainB.svg}
+          <rect x="125" y="146" width="450" height="30" rx="15" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.8" stroke-dasharray="5,3"/>
+          <text x="350" y="166" text-anchor="middle" font-size="13" font-weight="700" fill="#DC2626">แรงยึดเหนี่ยวระหว่างโมเลกุลอย่างอ่อน (ไม่มีพันธะโควาเลนต์เชื่อมระหว่างสาย)</text>
+          <rect x="24" y="286" width="652" height="24" rx="8" fill="#F1F5F9"/>
+          <text x="350" y="302" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">━━ พันธะโควาเลนต์ภายในสายโซ่หลัก (C–C)   |   ┆ แรงยึดเหนี่ยวระหว่างโมเลกุล (แวนเดอร์วาลส์)   |   ··· สายโซ่พอลิเมอร์ต่อเนื่อง</text>
+        `;
+        cap.className = 'rounded-2xl p-4 border-2 border-rose-200 bg-rose-50 text-rose-950 text-sm sm:text-base leading-relaxed';
+        cap.innerHTML = '<strong>คำอธิบายระดับโมเลกุล (พอลิเมอร์ผสม):</strong> เกิดจากการนำโฮโมพอลิเมอร์ตั้งแต่ 2 ชนิดขึ้นไป (สายโซ่ A และสายโซ่ B) มาผสมรวมกันด้วยกระบวนการทางกายภาพ แรงยึดเหนี่ยวระหว่างสายโซ่เป็นเพียง <strong>แรงยึดเหนี่ยวระหว่างโมเลกุล (Intermolecular forces)</strong> ซึ่งอ่อนกว่าพันธะโควาเลนต์มาก เมื่อได้รับแรงดึง สายโซ่จึงเลื่อนไถลออกจากกันได้';
+      } else if (mode === 'copolymer') {
+        const chainC = buildScientificChainSVG({ startX: 76, stepX: 46, count: 13, yEven: 152, yOdd: 130, groupDir: -1, groups: ['A', 'B'], backboneColor: '#0F172A', groupRadius: 15, showCarbonLabels: true });
+        const n5 = chainC.nodes[5], n6 = chainC.nodes[6], n7 = chainC.nodes[7];
+        svg.innerHTML = `
+          <rect width="700" height="320" fill="#F8FBFF"/>
+          <rect x="70" y="10" width="560" height="32" rx="16" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8"/>
+          <text x="350" y="31" text-anchor="middle" font-size="14" font-weight="700" fill="#047857">โคพอลิเมอร์ (Copolymer): มอนอเมอร์ A และ B เชื่อมพันธะโควาเลนต์ในสายโซ่เดียวกัน</text>
+          <path d="M294,76 L284,76 L284,174 L294,174" fill="none" stroke="#10B981" stroke-width="2.5"/>
+          <path d="M466,76 L476,76 L476,174 L466,174" fill="none" stroke="#10B981" stroke-width="2.5"/>
+          <text x="486" y="176" font-size="15" font-weight="700" font-style="italic" fill="#047857">n</text>
+          <text x="380" y="68" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">หน่วยซ้ำ (Repeating Unit)</text>
+          <polyline points="${n5.x},${n5.y} ${n6.x},${n6.y} ${n7.x},${n7.y}" fill="none" stroke="#10B981" stroke-width="11" stroke-opacity="0.32" stroke-linecap="round" stroke-linejoin="round"/>
+          ${chainC.svg}
+          <line x1="${n6.x}" y1="${n6.y + 8}" x2="${n6.x}" y2="206" stroke="#047857" stroke-width="2.2"/>
+          <polygon points="${n6.x - 5},${n6.y + 14} ${n6.x},${n6.y + 5} ${n6.x + 5},${n6.y + 14}" fill="#047857"/>
+          <rect x="110" y="206" width="480" height="34" rx="17" fill="#FFFFFF" stroke="#10B981" stroke-width="2.2"/>
+          <text x="350" y="228" text-anchor="middle" font-size="13.5" font-weight="700" fill="#047857">พันธะโควาเลนต์ (Covalent Bond) เชื่อมต่อหน่วยซ้ำ A และ B ในสายโซ่หลัก</text>
+          <rect x="24" y="286" width="652" height="24" rx="8" fill="#F1F5F9"/>
+          <text x="350" y="302" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">━━ พันธะโควาเลนต์ภายในสายโซ่หลัก (C–C)   |   [ ··· ]ₙ หน่วยซ้ำที่เกิดจากปฏิกิริยาพอลิเมอไรเซชัน   |   ··· สายโซ่ต่อเนื่อง</text>
+        `;
+        cap.className = 'rounded-2xl p-4 border-2 border-emerald-200 bg-emerald-50 text-emerald-950 text-sm sm:text-base leading-relaxed';
+        cap.innerHTML = '<strong>คำอธิบายระดับโมเลกุล (โคพอลิเมอร์):</strong> เกิดจากปฏิกิริยาพอลิเมอไรเซชัน (Polymerization) เชื่อมหน่วยซ้ำของมอนอเมอร์ A และ B ด้วย <strong>พันธะโควาเลนต์ (Covalent bond) ภายในสายโซ่โมเลกุลเดียวกัน</strong> ซึ่งเป็นพันธะเคมีที่แข็งแรง A กับ B จึงไม่หลุดออกจากกัน<br><span class="block mt-2 text-sm">📌 <strong>ข้อควรรู้:</strong> ระหว่างสายโซ่ของโคพอลิเมอร์ก็มีแรงยึดเหนี่ยวระหว่างโมเลกุลเช่นเดียวกับพอลิเมอร์ผสม สิ่งที่ต่างกันคือ มีพันธะโควาเลนต์เชื่อม A กับ B ภายในสายเดียวกันหรือไม่</span>';
+      } else {
+        const lA = buildScientificChainSVG({ startX: 48, stepX: 31, count: 9, yEven: 114, yOdd: 98, groupDir: -1, groups: ['A'], backboneColor: '#1E40AF', groupRadius: 11, showCarbonLabels: false });
+        const lB = buildScientificChainSVG({ startX: 48, stepX: 31, count: 9, yEven: 204, yOdd: 220, groupDir: 1, groups: ['B'], backboneColor: '#C2410C', groupRadius: 11, showCarbonLabels: false });
+        const rC = buildScientificChainSVG({ startX: 398, stepX: 31, count: 9, yEven: 162, yOdd: 144, groupDir: -1, groups: ['A', 'B'], backboneColor: '#0F172A', groupRadius: 12, showCarbonLabels: false });
+        const imfL = [79, 141, 203, 265].map(x => `<line x1="${x}" y1="122" x2="${x}" y2="196" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="3,4"/>`).join('');
+        svg.innerHTML = `
+          <rect width="350" height="320" fill="#FFFDF7"/>
+          <rect x="350" width="350" height="320" fill="#F8FBFF"/>
+          <line x1="350" y1="0" x2="350" y2="280" stroke="#CBD5E1" stroke-width="2.5" stroke-dasharray="6,5"/>
+          <rect x="28" y="12" width="294" height="30" rx="15" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.6"/>
+          <text x="175" y="31.5" text-anchor="middle" font-size="13" font-weight="700" fill="#B91C1C">พอลิเมอร์ผสม (Polymer Blend)</text>
+          ${lA.svg}${imfL}${lB.svg}
+          <rect x="52" y="146" width="246" height="28" rx="14" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <text x="175" y="164" text-anchor="middle" font-size="11.5" font-weight="700" fill="#DC2626">แรงระหว่างโมเลกุลอ่อน (ไม่มีพันธะโควาเลนต์)</text>
+          <rect x="378" y="12" width="294" height="30" rx="15" fill="#ECFDF5" stroke="#10B981" stroke-width="1.6"/>
+          <text x="525" y="31.5" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">โคพอลิเมอร์ (Copolymer)</text>
+          ${rC.svg}
+          <line x1="522" y1="168" x2="522" y2="206" stroke="#047857" stroke-width="2"/>
+          <rect x="392" y="206" width="266" height="30" rx="15" fill="#FFFFFF" stroke="#10B981" stroke-width="1.8"/>
+          <text x="525" y="225" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">พันธะโควาเลนต์เชื่อม A–B ในสายโซ่เดียวกัน</text>
+          <rect x="24" y="286" width="652" height="24" rx="8" fill="#F1F5F9"/>
+          <text x="350" y="302" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">━━ พันธะโควาเลนต์ (C–C)   |   ┆ แรงยึดเหนี่ยวระหว่างโมเลกุล   |   ··· สายโซ่พอลิเมอร์ต่อเนื่อง</text>
+        `;
+        cap.className = 'rounded-2xl p-4 border-2 border-sky-200 bg-sky-50 text-sky-950 text-sm sm:text-base leading-relaxed';
+        cap.innerHTML = '<strong>สรุปความแตกต่างระดับโมเลกุล:</strong> พอลิเมอร์ผสม (Polymer Blend) เป็นการผสมเชิงกายภาพระหว่างสายโซ่โฮโมพอลิเมอร์ต่างชนิดที่ยึดเหนี่ยวด้วยแรงระหว่างโมเลกุลอย่างอ่อน จึงแยกออกจากกันได้ ในขณะที่โคพอลิเมอร์ (Copolymer) เชื่อมมอนอเมอร์ต่างชนิดด้วยพันธะโควาเลนต์ภายในสายโซ่เดียวกัน A กับ B จึงไม่หลุดออกจากกัน';
+      }
+    }
+
+    // ==================== STAGE 3: EXPLAIN LOGIC ====================
+    function renderExplainQuestion() {
+      const q = EXPLAIN_QUESTIONS[state.explainIndex];
+      document.getElementById('explain-progress').textContent = `ข้อที่ ${state.explainIndex + 1} / ${EXPLAIN_QUESTIONS.length}`;
+      document.getElementById('explain-question-text').textContent = q.question;
+
+      const optionsDiv = document.getElementById('explain-options');
+      optionsDiv.innerHTML = '';
+      document.getElementById('explain-feedback').classList.add('hidden');
+      document.getElementById('btn-explain-next').classList.add('hidden');
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-500 hover:bg-sky-50 transition flex items-start gap-3 font-medium text-slate-800 cursor-pointer';
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-slate-100 font-heading font-bold flex items-center justify-center shrink-0 text-sm">${['ก', 'ข', 'ค'][idx]}</span>
+          <span>${opt.text}</span>
+        `;
+        btn.onclick = () => handleExplainChoice(opt, btn);
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function handleExplainChoice(opt, btn) {
+      const fb = document.getElementById('explain-feedback');
+      const nextBtn = document.getElementById('btn-explain-next');
+
+      if (opt.correct) {
+        AudioEngine.playChime();
+        document.querySelectorAll('#explain-options button').forEach(b => b.disabled = true);
+        btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 flex items-start gap-3 font-bold';
+        fb.className = 'rounded-2xl p-4 border-2 border-emerald-300 bg-emerald-50 text-emerald-900 text-sm sm:text-base';
+        fb.innerHTML = `<p class="font-heading font-bold text-emerald-800 mb-1">✅ ถูกต้อง!</p><p>${opt.explanation}</p>`;
+        fb.classList.remove('hidden');
+
+        state.explainSolved[state.explainIndex] = true;
+        nextBtn.textContent = state.explainIndex < EXPLAIN_QUESTIONS.length - 1 ? 'ไปข้อถัดไป →' : 'ดูหน้าสรุปผลการทดลอง →';
+        nextBtn.classList.remove('hidden');
+      } else {
+        AudioEngine.playWrong();
+        state.explainWrongCounts[state.explainIndex]++;
+        btn.disabled = true;
+        btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-700 opacity-75 flex items-start gap-3 cursor-not-allowed';
+        fb.className = 'rounded-2xl p-4 border-2 border-amber-300 bg-amber-50 text-amber-900 text-sm sm:text-base';
+        fb.innerHTML = `<p class="font-heading font-bold text-amber-800 mb-1">💡 ลองอีกครั้ง…</p><p>${opt.hint}</p>`;
+        fb.classList.remove('hidden');
+      }
+    }
+
+    function nextExplainQuestion() {
+      AudioEngine.playClick();
+      if (state.explainIndex < EXPLAIN_QUESTIONS.length - 1) {
+        state.explainIndex++;
+        renderExplainQuestion();
+      } else {
+        state.stars.explain = true;
+        AudioEngine.playChime();
+        goToStage('summary');
+      }
+    }
+
+    // ==================== STAGE 4: SUMMARY, SUBMIT & PNG IMAGE EXPORT ====================
+    function getExplainSummaryStats() {
+      const firstTry = state.explainWrongCounts.filter(w => w === 0).length;
+      const revised = 3 - firstTry;
+      return {
+        firstTry,
+        revised,
+        summaryText: `ผ่านครบ 3/3 ข้อ (ตอบถูกทันที ${firstTry} ข้อ · ปรับแก้หลังรับคำใบ้ ${revised} ข้อ)`
+      };
+    }
+
+    function renderSummaryPrediction() {
+      const predLabels = {
+        'ก': 'ข้อ ก. เหมือนกันทุกอย่าง เพราะมีสาร A และ B ในสัดส่วน 50 : 50 เท่ากัน',
+        'ข': 'ข้อ ข. ฝั่งพอลิเมอร์ผสมจะแยกออกจากกันได้ง่ายกว่า',
+        'ค': 'ข้อ ค. ฝั่งพอลิเมอร์ผสมจะแข็งแรงกว่า เพราะสายโฮโมพอลิเมอร์อยู่รวมกันเป็นกลุ่มก้อน'
+      };
+      const noteEl = document.getElementById('summary-prediction-note');
+      const textEl = document.getElementById('summary-prediction-text');
+      const learnEl = document.getElementById('summary-prediction-learning');
+
+      textEl.textContent = `คำทำนายเริ่มต้นของคุณ: ${predLabels[state.prediction] || '-'}`;
+      if (state.prediction === 'ข') {
+        noteEl.className = 'text-xs sm:text-sm font-semibold rounded-full px-3.5 py-1 inline-block bg-emerald-100 text-emerald-800 border border-emerald-300';
+        noteEl.textContent = '🎉 ตรงกับผลการทดลอง';
+        learnEl.className = 'rounded-xl p-4 border border-emerald-200 bg-emerald-50 text-emerald-950 text-sm sm:text-base leading-relaxed';
+        learnEl.innerHTML = '<strong>ข้อสรุปยืนยันแนวคิด:</strong> พอลิเมอร์ผสมไม่มีพันธะโควาเลนต์เชื่อมระหว่างสายโซ่ A และ B จึงเลื่อนไถลแยกออกจากกันได้ ต่างจากโคพอลิเมอร์ที่เชื่อมด้วยพันธะโควาเลนต์ในสายโซ่เดียวกัน';
+      } else {
+        noteEl.className = 'text-xs sm:text-sm font-semibold rounded-full px-3.5 py-1 inline-block bg-amber-100 text-amber-900 border border-amber-300';
+        noteEl.textContent = '💡 ไม่ตรงกับผลการทดลอง · ปรับความเข้าใจใหม่';
+        learnEl.className = 'rounded-xl p-4 border border-amber-200 bg-amber-50 text-slate-800 text-sm sm:text-base leading-relaxed';
+        learnEl.innerHTML = '<strong>ปรับเปลี่ยนมโนทัศน์จากผลการทดลอง:</strong> แม้ทั้งสองฝั่งจะมีสาร A และ B ในสัดส่วน 50 : 50 เท่ากัน แต่ฝั่งพอลิเมอร์ผสมยึดเหนี่ยวด้วยแรงระหว่างโมเลกุลอย่างอ่อนเท่านั้น จึงแยกออกจากกันได้ ต่างจากโคพอลิเมอร์ที่เชื่อมด้วยพันธะโควาเลนต์ในสายโซ่เดียวกัน';
+      }
+
+      const expStats = getExplainSummaryStats();
+      const predMatchLabel = state.prediction === 'ข' ? 'ตรงกับผลการทดลอง' : 'ปรับแนวคิดใหม่แล้ว';
+      document.getElementById('summary-record-stages').innerHTML = `
+        <div class="bg-white rounded-xl p-3 border border-slate-200">
+          <p class="font-heading font-bold text-sky-900 text-xs mb-0.5">1. ช่วงทำนาย (Predict)</p>
+          <p class="text-slate-700 font-medium">เลือกข้อ ${state.prediction || '-'} (${predMatchLabel})</p>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-slate-200">
+          <p class="font-heading font-bold text-sky-900 text-xs mb-0.5">2. ช่วงทดลอง (Observe)</p>
+          <p class="text-emerald-700 font-medium">ครบ 3/3 ภารกิจ (ดึง + น้ำ + แว่นขยาย)</p>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-slate-200">
+          <p class="font-heading font-bold text-sky-900 text-xs mb-0.5">3. ช่วงอธิบาย (Explain)</p>
+          <p class="text-emerald-700 font-medium">${expStats.summaryText}</p>
+        </div>
+      `;
+    }
+
+    function validateStudentId() {
+      const input = document.getElementById('student-id-input');
+      const err = document.getElementById('student-id-error');
+      const val = (input.value || '').trim();
+      if (!val) {
+        AudioEngine.playWrong();
+        err.classList.remove('hidden');
+        input.focus();
+        return null;
+      }
+      err.classList.add('hidden');
+      return val;
+    }
+
+    function submitPart1Result() {
+      const studentId = validateStudentId();
+      if (!studentId) return;
+
+      AudioEngine.playChime();
+      const nowStr = new Date().toLocaleString('th-TH');
+      const expStats = getExplainSummaryStats();
+      const payload = {
+        part: 'part1',
+        studentId,
+        timestamp: nowStr,
+        prediction: state.prediction,
+        predictionMatched: state.prediction === 'ข',
+        missionsDone: '3/3',
+        explainFirstTry: expStats.firstTry,
+        explainRevised: expStats.revised
+      };
+
+      try {
+        const key = 'copolymer_part1_submissions_v1';
+        const list = JSON.parse(localStorage.getItem(key) || '[]');
+        list.push(payload);
+        localStorage.setItem(key, JSON.stringify(list));
+      } catch (e) {}
+
+      if (window.parent !== window) {
+        window.parent.postMessage({ type: 'SAVE_RESULT', completed: 'part1', studentId, payload }, '*');
+      }
+
+      document.getElementById('submit-status-badge').classList.remove('hidden');
+      document.getElementById('save-success-detail').innerHTML = `
+        บันทึกข้อมูลครบทั้ง 3 ช่วงของรหัส <strong class="text-slate-900">${studentId}</strong> เรียบร้อยแล้ว<br/>
+        <span class="text-xs text-slate-500">เวลาบันทึก: ${nowStr}</span><br/>
+        <span class="text-xs text-emerald-700 font-semibold mt-1 inline-block">สามารถบันทึกรูปภาพใบสรุปผลเก็บไว้ส่งครูได้ทันที</span>
+      `;
+      document.getElementById('save-success-modal').classList.remove('hidden');
+    }
+
+    function closeSaveSuccessModal() {
+      AudioEngine.playClick();
+      document.getElementById('save-success-modal').classList.add('hidden');
+    }
+
+    function saveResultAsImage() {
+      const studentId = validateStudentId();
+      if (!studentId) return;
+      AudioEngine.playChime();
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1120;
+      canvas.height = 820;
+      const ctx = canvas.getContext('2d');
+
+      // Background
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Main Card
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(30, 30, 1060, 760, 26);
+      ctx.fill();
+      ctx.stroke();
+
+      // Header Banner (Emerald-Teal)
+      const grad = ctx.createLinearGradient(30, 30, 1090, 175);
+      grad.addColorStop(0, '#059669');
+      grad.addColorStop(1, '#0D9488');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(30, 30, 1060, 145, [26, 26, 0, 0]);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 32px Prompt, Sarabun, sans-serif';
+      ctx.fillText('ใบสรุปผลการทดลอง · ตอนที่ 1: พอลิเมอร์ผสม vs. โคพอลิเมอร์', 62, 92);
+      ctx.font = '600 20px Sarabun, sans-serif';
+      ctx.fillStyle = '#D1FAE5';
+      const nowStr = new Date().toLocaleString('th-TH');
+      ctx.fillText(`รหัสนักเรียน: ${studentId}   |   เคมี ม.6 หน่วยที่ 13 พอลิเมอร์   |   บันทึกเมื่อ: ${nowStr}`, 62, 138);
+
+      // 3-Stage Summary Row
+      const expStats = getExplainSummaryStats();
+      const predMatch = state.prediction === 'ข' ? 'ตรงกับผลการทดลอง' : 'ปรับแนวคิดใหม่แล้ว';
+      const stages = [
+        { title: '1. ช่วงทำนาย (Predict)', body: `เลือกข้อ ${state.prediction || '-'} (${predMatch})`, color: '#0369A1' },
+        { title: '2. ช่วงทดลอง (Observe)', body: 'ผ่านครบ 3/3 (ดึง + น้ำ + แว่นขยาย)', color: '#047857' },
+        { title: '3. ช่วงอธิบาย (Explain)', body: `ผ่าน 3/3 ข้อ (ถูกทันที ${expStats.firstTry} · ปรับแก้ ${expStats.revised})`, color: '#047857' }
+      ];
+      stages.forEach((st, i) => {
+        const x = 62 + i * 338;
+        ctx.fillStyle = '#F8FAFC';
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(x, 200, 320, 90, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 18px Prompt, Sarabun, sans-serif';
+        ctx.fillText(st.title, x + 16, 234);
+        ctx.fillStyle = st.color;
+        ctx.font = '600 16px Sarabun, sans-serif';
+        ctx.fillText(st.body, x + 16, 268);
+      });
+
+      // Comparison Table
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 22px Prompt, Sarabun, sans-serif';
+      ctx.fillText('สรุปผลเปรียบเทียบจากการทดลอง', 62, 336);
+
+      ctx.fillStyle = '#F0F9FF';
+      ctx.strokeStyle = '#BAE6FD';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(62, 354, 996, 48, [12, 12, 0, 0]);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 17px Prompt, Sarabun, sans-serif';
+      ctx.fillText('การทดสอบ', 80, 385);
+      ctx.fillStyle = '#9F1239';
+      ctx.fillText('พอลิเมอร์ผสม (Polymer Blend)', 300, 385);
+      ctx.fillStyle = '#065F46';
+      ctx.fillText('โคพอลิเมอร์ (Copolymer)', 680, 385);
+
+      const rows = [
+        ['1. การออกแรงดึง', 'สายโซ่ A และ B เลื่อนไถลแยกออกจากกัน', 'สายโซ่ A–B ยืดตึงรับแรงร่วมกัน ไม่แยกออก'],
+        ['2. การหย่อนลงน้ำ', 'สาย A จม สาย B ลอย แยกจากกันชัดเจน', 'สาย A–B จมไปด้วยกัน ไม่หลุดจากกัน']
+      ];
+      rows.forEach((r, idx) => {
+        const y = 402 + idx * 64;
+        ctx.fillStyle = idx % 2 === 0 ? '#FFFFFF' : '#F8FAFC';
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(62, y, 996, 64);
+        ctx.strokeRect(62, y, 996, 64);
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 17px Sarabun, sans-serif';
+        ctx.fillText(r[0], 80, y + 38);
+        ctx.fillStyle = '#BE123C';
+        ctx.font = '600 17px Sarabun, sans-serif';
+        ctx.fillText(r[1], 300, y + 38);
+        ctx.fillStyle = '#047857';
+        ctx.fillText(r[2], 680, y + 38);
+      });
+
+      // Key Principle Box
+      ctx.fillStyle = '#FFFBEB';
+      ctx.strokeStyle = '#FCD34D';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(62, 560, 996, 188, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#92400E';
+      ctx.font = 'bold 22px Prompt, Sarabun, sans-serif';
+      ctx.fillText('🔑 หลักการสำคัญทางเคมี: Polymer Blend ≠ Copolymer', 88, 602);
+
+      ctx.fillStyle = '#BE123C';
+      ctx.font = 'bold 18px Sarabun, sans-serif';
+      ctx.fillText('❌ พอลิเมอร์ผสม (Polymer Blend):', 88, 644);
+      ctx.fillStyle = '#334155';
+      ctx.font = '600 17px Sarabun, sans-serif';
+      ctx.fillText('ผสมสายโซ่โฮโมพอลิเมอร์ A และ B เชิงกายภาพ ยึดด้วยแรงระหว่างโมเลกุลอย่างอ่อน จึงแยกออกจากกันได้', 345, 644);
+
+      ctx.fillStyle = '#047857';
+      ctx.font = 'bold 18px Sarabun, sans-serif';
+      ctx.fillText('✅ โคพอลิเมอร์ (Copolymer):', 88, 692);
+      ctx.fillStyle = '#334155';
+      ctx.font = '600 17px Sarabun, sans-serif';
+      ctx.fillText('เชื่อมมอนอเมอร์ A และ B ด้วยพันธะโควาเลนต์ในสายโซ่เดียวกัน A กับ B จึงไม่หลุดจากกัน', 310, 692);
+
+      const link = document.createElement('a');
+      link.download = `Copolymer_Part1_${studentId.replace(/[^a-zA-Z0-9ก-๙_-]/g, '_')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function goToHomeNotice() {
+      if (window.parent !== window) { window.parent.postMessage({ type: 'NAVIGATE', target: 'home', completed: 'part1' }, '*'); return; }
+      window.location.href = 'index.html#home&done=part1'; return;
+      AudioEngine.playClick();
+      document.getElementById('nav-notice-icon').textContent = '🏠';
+      document.getElementById('nav-notice-title').textContent = 'กลับสู่หน้าหลัก';
+      document.getElementById('nav-notice-body').textContent = 'ขณะนี้กำลังเปิดใช้งานไฟล์ตอนที่ 1 แบบเดี่ยว เมื่อเปิดผ่านไฟล์ index.html ปุ่มนี้จะพากลับไปยังหน้าหลักโดยอัตโนมัติครับ';
+      document.getElementById('nav-notice-modal').classList.remove('hidden');
+    }
+
+    function goToNextLabNotice() {
+      if (window.parent !== window) { window.parent.postMessage({ type: 'NAVIGATE', target: 'part2', completed: 'part1' }, '*'); return; }
+      window.location.href = 'index.html#part2&done=part1'; return;
+      AudioEngine.playClick();
+      document.getElementById('nav-notice-icon').textContent = '🧪';
+      document.getElementById('nav-notice-title').textContent = 'พร้อมไปต่อ: ตอนที่ 2 โฮโมพอลิเมอร์ vs. โคพอลิเมอร์';
+      document.getElementById('nav-notice-body').textContent = 'ผ่านตอนที่ 1 เรียบร้อยแล้ว! เมื่อเปิดผ่านไฟล์ index.html ปุ่มนี้จะพาไปยังตอนที่ 2 โดยอัตโนมัติครับ';
+      document.getElementById('nav-notice-modal').classList.remove('hidden');
+    }
+
+    function closeNavNotice() {
+      AudioEngine.playClick();
+      document.getElementById('nav-notice-modal').classList.add('hidden');
+    }
+
+    // ==================== ANIMATION LOOP ====================
+    function animateLoop() {
+      state.animTime += 0.032 * state.speed;
+
+      if (Math.abs(state.waterProgress - state.waterTarget) > 0.005) {
+        const step = 0.018 * state.speed;
+        if (state.waterProgress < state.waterTarget) {
+          state.waterProgress = Math.min(state.waterTarget, state.waterProgress + step);
+        } else {
+          state.waterProgress = Math.max(state.waterTarget, state.waterProgress - step);
+        }
+        if (state.testMode === 'water') updateNarration();
+      }
+
+      if (state.currentStage === 'observe') {
+        renderLabSVG();
+      }
+      requestAnimationFrame(animateLoop);
+    }
+
+    // ==================== INITIALIZE ====================
+    window.onload = function () {
+      updateStepperUI();
+      updateMissionsUI();
+      renderLabSVG();
+      requestAnimationFrame(animateLoop);
+    };
+  </script>
+
+  <!-- ปุ่มไปต่อสีทองนูน + กรอกรหัสอัตโนมัติจากหน้าหลัก -->
+  <style>
+    button[data-cta]:not(:disabled){background:linear-gradient(180deg,#FDE047 0%,#FBBF24 55%,#F59E0B 100%)!important;color:#0B1220!important;border:0!important;
+      box-shadow:0 6px 0 #B45309,0 10px 18px rgba(180,83,9,.22),inset 0 2px 0 rgba(255,255,255,.6)!important;font-weight:800!important;transition:transform .08s,box-shadow .08s}
+    button[data-cta]:not(:disabled) *{color:#0B1220!important}
+    button[data-cta]:not(:disabled):active{transform:translateY(4px);box-shadow:0 2px 0 #B45309,inset 0 2px 0 rgba(255,255,255,.6)!important}
+  </style>
+  <script>
+    (function () {
+      function markCTA() {
+        document.querySelectorAll('button').forEach(function (b) {
+          var t = (b.textContent || '').trim();
+          var yes = (/→/.test(t) && !/^←/.test(t)) || /ส่งผลเข้าระบบ/.test(t);
+          if (yes) { if (!b.hasAttribute('data-cta')) b.setAttribute('data-cta', '1'); }
+          else if (b.hasAttribute('data-cta')) b.removeAttribute('data-cta');
+        });
+      }
+      markCTA();
+      new MutationObserver(function () { clearTimeout(window.__ctaT); window.__ctaT = setTimeout(markCTA, 40); })
+        .observe(document.body, { subtree: true, childList: true, characterData: true });
+      try {
+        var sid = new URLSearchParams(location.search).get('sid');
+        if (sid) { var inp = document.getElementById('student-id-input'); if (inp && !inp.value) inp.value = sid; }
+        // จำดนตรีที่เลือกไว้จากตอนก่อนหน้า (เริ่มเล่นเมื่อคลิกครั้งแรก)
+        var sel = document.getElementById('bgm-select');
+        var want = new URLSearchParams(location.search).get('bgm');
+        sel.addEventListener('change', function () { want = null; if (window.parent !== window) window.parent.postMessage({ type: 'BGM', style: sel.value }, '*'); });
+        if (['upbeat', 'quest', 'marimba'].indexOf(want) >= 0) {
+          sel.value = want;
+          document.addEventListener('click', function () { if (want) { var v = want; want = null; changeBGM(v); } }, { once: true });
+        }
+        if (new URLSearchParams(location.search).get('sfx') === '0' && AudioEngine.sfxEnabled) toggleSFX();
+      } catch (e) {}
+
+      // เสียงคลิกให้ทุกปุ่ม: เล่นเสียงคลิกเฉพาะเมื่อปุ่มนั้นยังไม่มีเสียงของตัวเอง
+      var played = false, last = 0;
+      ['playClick', 'playStretch', 'playSplash', 'playZoom', 'playChime', 'playWrong'].forEach(function (k) {
+        if (typeof AudioEngine[k] !== 'function') return;
+        var orig = AudioEngine[k];
+        var at = 0;
+        AudioEngine[k] = function () { played = true; var n = performance.now(); if (k === 'playClick' && n - at < 60) return; at = n; return orig.apply(AudioEngine, arguments); };
+      });
+      window.addEventListener('click', function () { played = false; }, true);
+      window.addEventListener('click', function (ev) {
+        var t = ev.target, now = performance.now();
+        if (t.closest && t.closest('#btn-sfx') && window.parent !== window) window.parent.postMessage({ type: 'SFX', on: AudioEngine.sfxEnabled }, '*');
+        if (played) { last = now; return; }
+        if (now - last < 90 || !t.closest || !t.closest('button,select,label,input,a,[onclick]')) return;
+        last = now; AudioEngine.playClick();
+      });
+    })();
+  </script>
+</body>
+</html>
