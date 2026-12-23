@@ -724,18 +724,25 @@
             </div>
           </div>
 
-          <!-- Bottom Navigation Buttons (Matches Part 1 & 2 Style) -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 no-print">
-            <button onclick="goToLobby()" class="px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-200 font-heading font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-pointer">
+          <div class="rounded-2xl border-2 border-sky-200 bg-sky-50 p-4 sm:p-5 space-y-3 no-print" id="replay-card">
+            <div><p class="font-heading font-bold text-sky-950 text-base sm:text-lg">🔁 ทบทวนโจทย์นี้ซ้ำ</p>
+            <p class="text-sm text-slate-700">เลือกจุดที่อยากทำซ้ำได้ แล้วกด “ส่งผลเข้าระบบ” อีกครั้ง ระบบเก็บดาวครั้งที่ดีที่สุด ดาวไม่ลด</p></div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button onclick="redoCase()" class="px-3 py-3 rounded-2xl bg-white hover:bg-sky-100 text-sky-900 border-2 border-sky-300 font-heading font-bold text-sm sm:text-base transition cursor-pointer">ทำใหม่ทั้งโจทย์</button>
+              <button onclick="redoCasePredict()" class="px-3 py-3 rounded-2xl bg-white hover:bg-sky-100 text-sky-900 border-2 border-sky-300 font-heading font-bold text-sm sm:text-base transition cursor-pointer">1. ทำนายใหม่</button>
+              <button onclick="retestCurrentCase()" class="px-3 py-3 rounded-2xl bg-white hover:bg-sky-100 text-sky-900 border-2 border-sky-300 font-heading font-bold text-sm sm:text-base transition cursor-pointer">2. ทดลองซ้ำ</button>
+              <button onclick="redoCaseExplain()" class="px-3 py-3 rounded-2xl bg-white hover:bg-sky-100 text-sky-900 border-2 border-sky-300 font-heading font-bold text-sm sm:text-base transition cursor-pointer">3. อธิบายใหม่</button>
+            </div>
+          </div>
+
+          <!-- Bottom Navigation Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 no-print">
+            <button onclick="goToLobby()" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-200 font-heading font-bold text-sm sm:text-base transition flex items-center justify-center gap-3 cursor-pointer">
               <span>🏢</span>
-              <span>กลับห้องรับรอง (เลือกโจทย์อื่น)</span>
+              <span class="leading-snug"><span class="block whitespace-nowrap">กลับห้องรับรอง</span><span class="block whitespace-nowrap">(เลือกโจทย์อื่น)</span></span>
             </button>
-            <button onclick="retestCurrentCase()" class="px-5 py-3.5 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-900 border-2 border-sky-300 font-heading font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-pointer">
-              <span>↺</span>
-              <span>ทดสอบโจทย์นี้ซ้ำ</span>
-            </button>
-            <button onclick="goToPostTestNotice()" class="px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold text-sm sm:text-base transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
-              <span>ไปแบบทดสอบหลังเรียน</span>
+            <button onclick="goToPostTestNotice()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold text-sm sm:text-base transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
+              <span>ไปด่านถัดไป</span>
               <span>→</span>
             </button>
           </div>
@@ -1886,6 +1893,8 @@
       } else if (!cs.predicted) {
         openDataSheetView();
         openPredictModal();
+      } else if (cs.cerDone) {
+        openShareCard();
       } else {
         openLabView();
       }
@@ -2696,7 +2705,7 @@
       const c = CASES[state.currentCase];
       const cont = document.getElementById('cer-ev-options');
       cont.innerHTML = '';
-      [{ key: 'alt', text: c.evAlt }, { key: 'block', text: c.evBlock }].forEach((o, i) => {
+      shuffled([{ key: 'alt', text: c.evAlt }, { key: 'block', text: c.evBlock }]).forEach((o, i) => {
         const eBtn = document.createElement('button');
         eBtn.className = 'w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 transition flex items-start gap-3 text-sm sm:text-base font-medium text-slate-800 cursor-pointer';
         eBtn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-slate-100 font-heading font-bold flex items-center justify-center shrink-0 text-sm">${['ก', 'ข'][i]}</span><span>${o.text}</span>`;
@@ -2733,7 +2742,7 @@
       const c = CASES[state.currentCase];
         const cont = document.getElementById('cer-reason-options');
         cont.innerHTML = '';
-        c.reasonings.forEach((opt, i) => {
+        shuffled(c.reasonings).forEach((opt, i) => {
           const rBtn = document.createElement('button');
           rBtn.className = 'w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 transition flex items-start gap-3 text-sm sm:text-base font-medium text-slate-800 cursor-pointer';
           rBtn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-slate-100 font-heading font-bold flex items-center justify-center shrink-0 text-sm">${['ก', 'ข', 'ค'][i]}</span><span>${opt.text}</span>`;
@@ -2887,6 +2896,7 @@
         window.parent.postMessage({ type: 'SAVE_RESULT', completed: 'part3', studentId, payload }, '*');
       }
 
+      saveReplay('part3', { cases: state.cases.map(k => k.cerDone ? Object.assign({}, k, { sliderVal: 0 }) : null) });
       document.getElementById('submit-status-badge').classList.remove('hidden');
       document.getElementById('save-success-detail').innerHTML = `
         บันทึกข้อมูล <strong>${c.code}: ${c.shortName}</strong> ของรหัส <strong class="text-slate-900">${studentId}</strong> เรียบร้อยแล้ว<br/>
@@ -3090,6 +3100,25 @@
       openLabView();
     }
 
+    // สลับลำดับตัวเลือก เพื่อให้คิดใหม่ทุกครั้งที่ทบทวน
+    function shuffled(list) {
+      const a = list.slice();
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    }
+    function replayKey(part) { const s = new URLSearchParams(location.search).get('sid'); return s ? `copolymer_replay_${s}_${part}` : ''; }
+    function saveReplay(part, data) { try { const k = replayKey(part); if (k) localStorage.setItem(k, JSON.stringify(data)); } catch (e) {} }
+    function loadReplay(part) { try { const k = replayKey(part); return k ? JSON.parse(localStorage.getItem(k) || 'null') : null; } catch (e) { return null; } }
+    function redoCase() {
+      state.cases[state.currentCase] = { dsRead: false, predicted: null, sliderVal: 0, tested80: false, zoomed: false, cerDone: false, cerWrongCount: 0 };
+      openDataSheetView(); updateHeaderNav(); updateSubPartStepper(); window.scrollTo({ top: 0 });
+    }
+    function redoCasePredict() { AudioEngine.playClick(); openPredictModal(); }
+    function redoCaseExplain() {
+      const cs = state.cases[state.currentCase]; cs.cerDone = false; cs.cerWrongCount = 0;
+      openLabView(); openCERModal();
+    }
+
     function goToPostTestNotice() {
       if (window.parent !== window) {
         window.parent.postMessage({ type: 'NAVIGATE', target: 'posttest', completed: 'part3' }, '*');
@@ -3130,6 +3159,8 @@
         if (probEl) probEl.innerHTML = PROBLEM_SVGS[i];
         if (avEl) avEl.innerHTML = CLIENT_AVATARS[i];
       });
+      const saved = loadReplay('part3');
+      if (saved && Array.isArray(saved.cases)) saved.cases.forEach((k, i) => { if (k && state.cases[i]) state.cases[i] = k; });
       updateHeaderNav();
       updateSubPartStepper();
       requestAnimationFrame(animateLoop);

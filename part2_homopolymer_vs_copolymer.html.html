@@ -527,14 +527,20 @@
           </div>
 
           <!-- Single Set of 3 Navigation Buttons -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 no-print">
+          <div class="rounded-2xl border-2 border-sky-200 bg-sky-50 p-4 sm:p-5 space-y-3 no-print" id="replay-card">
+            <div><p class="font-heading font-bold text-sky-950 text-base sm:text-lg">🔁 ทบทวนตอนนี้ซ้ำ</p>
+            <p class="text-sm text-slate-700">เลือกจุดที่อยากทำซ้ำได้ แล้วกด “ส่งผลเข้าระบบ” อีกครั้ง ระบบเก็บดาวครั้งที่ดีที่สุด ดาวไม่ลด</p></div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button onclick="resetAll()" class="px-3 py-3 rounded-2xl bg-white hover:bg-sky-100 text-sky-900 border-2 border-sky-300 font-heading font-bold text-sm sm:text-base transition cursor-pointer">ทำใหม่ทั้งตอน</button>
+              <button onclick="redoPredict()" class="px-3 py-3 rounded-2xl bg-white hover:bg-sky-100 text-sky-900 border-2 border-sky-300 font-heading font-bold text-sm sm:text-base transition cursor-pointer">1. คาดคะเนใหม่</button>
+              <button onclick="retestLab()" class="px-3 py-3 rounded-2xl bg-white hover:bg-sky-100 text-sky-900 border-2 border-sky-300 font-heading font-bold text-sm sm:text-base transition cursor-pointer">2. ทดลองซ้ำ</button>
+              <button onclick="redoExplain()" class="px-3 py-3 rounded-2xl bg-white hover:bg-sky-100 text-sky-900 border-2 border-sky-300 font-heading font-bold text-sm sm:text-base transition cursor-pointer">3. อธิบายใหม่</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 no-print">
             <button onclick="showNavNotice('home')" class="px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-200 font-heading font-bold text-base transition flex items-center justify-center gap-2 cursor-pointer">
               <span>🏠</span>
               <span>หน้าหลัก</span>
-            </button>
-            <button onclick="retestLab()" class="px-5 py-3.5 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-900 border-2 border-sky-300 font-heading font-bold text-base transition flex items-center justify-center gap-2 cursor-pointer">
-              <span>↺</span>
-              <span>ทดสอบซ้ำ</span>
             </button>
             <button onclick="showNavNotice('next')" class="px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold text-base transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
               <span>ไปตอนที่ 3: ศูนย์ทดสอบวัสดุ</span>
@@ -1048,7 +1054,30 @@
       ]
     };
 
-    // ==================== NAVIGATION & STEPPER ====================
+    // สลับลำดับตัวเลือก เพื่อให้คิดใหม่ทุกครั้งที่ทบทวน
+    function shuffled(list) {
+      const a = list.slice();
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    }
+    function replayKey(part) { const s = new URLSearchParams(location.search).get('sid'); return s ? `copolymer_replay_${s}_${part}` : ''; }
+    function saveReplay(part, data) { try { const k = replayKey(part); if (k) localStorage.setItem(k, JSON.stringify(data)); } catch (e) {} }
+    function loadReplay(part) { try { const k = replayKey(part); return k ? JSON.parse(localStorage.getItem(k) || 'null') : null; } catch (e) { return null; } }
+    function redoPredict() {
+      AudioEngine.playClick();
+      state.records.forEach(r => { r.predStretch = ''; r.predWater = ''; r.matchChoice = ''; r.matchError = ''; });
+      state.stars = { predict: false, observe: false, explain: false };
+      renderPredictModal(); renderDataTable(); updateMissionsUI(); goToStage('predict');
+    }
+    function redoExplain() { AudioEngine.playClick(); state.explainSolved = [true, true, true]; goToStage('explain'); }
+    function restoreReplay() {
+      const d = loadReplay('part2'); if (!d || !Array.isArray(d.records)) return;
+      state.records = d.records; state.zoomed = true; state.explainWrongCounts = d.wrong; state.explainSolved = [true, true, true];
+      state.stars = { predict: true, observe: true, explain: true };
+      renderPredictModal(); renderModelSelector(); renderDataTable(); updateMissionsUI(); goToStage('summary');
+    }
+
+    // ==================== STEPPER & NAVIGATION ====================
     function updateStepperUI() {
       const stages = [
         { id: 'predict', btn: 'step-btn-1', star: 'star-1', done: state.stars.predict, unlocked: true },
@@ -2001,7 +2030,7 @@
       document.getElementById('explain-feedback').classList.add('hidden');
       document.getElementById('btn-explain-next').classList.add('hidden');
 
-      q.options.forEach((opt, idx) => {
+      shuffled(q.options).forEach((opt, idx) => {
         const btn = document.createElement('button');
         btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-teal-500 hover:bg-teal-50 transition flex items-start gap-3 font-medium text-slate-800 cursor-pointer';
         btn.innerHTML = `
@@ -2151,6 +2180,7 @@
         window.parent.postMessage({ type: 'SAVE_RESULT', completed: 'part2', studentId, payload }, '*');
       }
 
+      saveReplay('part2', { records: state.records, wrong: state.explainWrongCounts });
       document.getElementById('submit-status-badge').classList.remove('hidden');
       document.getElementById('save-success-detail').innerHTML = `
         บันทึกข้อมูลครบทั้ง 3 ช่วงของรหัส <strong class="text-slate-900">${studentId}</strong> เรียบร้อยแล้ว<br/>
@@ -2435,6 +2465,7 @@
       updateMissionsUI();
       updateReadoutAndNarration();
       renderLabSVG();
+      restoreReplay();
       requestAnimationFrame(animateLoop);
     };
   </script>
