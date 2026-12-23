@@ -399,6 +399,42 @@
       }
     };
 
+    // ==================== เสียงฉลองถ้วย (สร้างด้วยโค้ด ไม่ใช้ไฟล์เสียง) ทองแดง = ปรบมือ · เงิน = แตร + ปรบมือ · ทอง = แตรเต็มวง + โห่ร้อง + ปรบมือ ====================
+    const Cheer = {
+      busy: 0,
+      len: { bronze: 2.6, silver: 3.6, gold: 5.6 },
+      render(ctx, tier) {
+        const T = ctx.currentTime + 0.05, out = ctx.createDynamicsCompressor(), master = ctx.createGain(), hz = m => 440 * Math.pow(2, (m - 69) / 12);
+        out.threshold.value = -14; out.ratio.value = 5; master.gain.value = 0.6; out.connect(master); master.connect(ctx.destination);
+        const nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+        const env = (g, t, a, vol, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + a); g.gain.setValueAtTime(vol, t + Math.max(a, d * 0.65)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); };
+        const noise = (t, d, f, q, vol, a) => { const s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = nb; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; env(g, t, a, vol, d); s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * 0.8); s.stop(t + d + 0.02); };
+        // ปรบมือ: เสียงตบสั้นๆ จำนวนมากซ้อนกัน
+        const claps = (t, d, per, vol) => { for (let i = 0; i < d * per; i++) { const q = Math.random(), k = Math.min(1, q * 6, (1 - q) * 2.6); noise(t + q * d, 0.03 + Math.random() * 0.03, 900 + Math.random() * 1500, 1.1, vol * k * (0.5 + Math.random() * 0.7) + 0.0002, 0.002); } };
+        const horn = (t, m, d, vol) => [-5, 6].forEach(c => { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = c; f.type = 'lowpass'; f.frequency.setValueAtTime(700, t); f.frequency.linearRampToValueAtTime(3000, t + 0.05); f.frequency.linearRampToValueAtTime(1900, t + d); env(g, t, 0.025, vol, d); o.connect(f); f.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.02); });
+        const bell = (t, m, vol) => { [1, 2.76].forEach((k, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = hz(m) * k; g.gain.setValueAtTime(vol / (1 + i * 3), t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.72); }); };
+        // โห่ร้อง "เฮ!": หลายเสียงร้องพร้อมกันผ่านช่องเสียงสระ + เสียงฝูงชน
+        const hey = (t, d, vol) => {
+          const bus = ctx.createGain(); bus.gain.value = 1;
+          [[560, 5, 1], [1750, 8, 0.55], [2600, 9, 0.3]].forEach(([f, q, v]) => { const b = ctx.createBiquadFilter(), g = ctx.createGain(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.value = v; bus.connect(b); b.connect(g); g.connect(out); });
+          for (let i = 0; i < 16; i++) { const o = ctx.createOscillator(), g = ctx.createGain(), f0 = (i % 2 ? 165 : 290) * (0.85 + Math.random() * 0.4), s = t + Math.random() * 0.09; o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, s); o.frequency.linearRampToValueAtTime(f0 * 1.28, s + d * 0.3); o.frequency.linearRampToValueAtTime(f0 * 0.95, s + d); env(g, s, 0.06, vol, d); o.connect(g); g.connect(bus); o.start(s); o.stop(s + d + 0.05); }
+          noise(t, d, 1300, 0.7, vol * 0.9, 0.08);
+        };
+        if (tier === 'bronze') { [72, 76, 79].forEach((m, i) => bell(T + i * 0.13, m, 0.2)); claps(T + 0.3, 2.2, 60, 0.75); }
+        else if (tier === 'silver') { [[67, 0, 0.16], [67, 0.18, 0.16], [72, 0.36, 0.3], [76, 0.7, 0.26], [79, 1, 0.95]].forEach(([m, s, d]) => horn(T + s, m, d, 0.13)); [72, 76].forEach(m => horn(T + 1, m, 0.95, 0.07)); claps(T + 1.1, 2.4, 75, 0.7); }
+        else {
+          [[67, 0, 0.14], [67, 0.15, 0.14], [67, 0.3, 0.14], [72, 0.46, 0.5], [67, 0.98, 0.2], [72, 1.2, 0.2], [76, 1.42, 0.2], [79, 1.64, 1.25]].forEach(([m, s, d]) => { horn(T + s, m, d, 0.12); horn(T + s, m - 12, d, 0.06); });
+          [72, 76, 84].forEach(m => horn(T + 1.64, m, 1.25, 0.06));
+          hey(T + 1.75, 0.55, 0.11); hey(T + 2.5, 0.55, 0.12); hey(T + 3.25, 1.5, 0.14); claps(T + 1.7, 3.7, 85, 0.6);
+          [84, 88, 91, 96, 91, 96, 100].forEach((m, i) => bell(T + 3.2 + i * 0.11, m, 0.09));
+        }
+      },
+      play(tier) {
+        if (!UISound.on || performance.now() < this.busy) return;
+        try { if (!UISound.ctx) UISound.ctx = new (window.AudioContext || window.webkitAudioContext)(); UISound.ctx.resume(); this.render(UISound.ctx, tier); this.busy = performance.now() + (this.len[tier] || 3) * 1000 - 400; } catch (e) {}
+      }
+    };
+
     // ==================== HOME MUSIC (แต่งด้วยโค้ด ไม่ใช้ไฟล์เสียง · เล่นเฉพาะหน้าแรก) ====================
     const HOME_TRACKS = {
       // 1 แถว = 1 ห้องเพลง (เขบ็ต 8 ตัว) · ตัวเลข = โน้ต MIDI · 0 = หยุด · -1 = ลากเสียง
@@ -568,6 +604,7 @@
         if (view === 'exitticket') renderExitTicket();
         if (view === 'posttest') renderPosttest();
         updateHomeBadges();
+        setTimeout(startCert, 60);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
@@ -633,6 +670,7 @@
       updateHomeBadges();
       flashStars();
       Online.addPart(part);
+      celebrate(700);
     }
 
     // ==================== STAR & TROPHY SYSTEM ====================
@@ -938,7 +976,7 @@
         stars.innerHTML = `⭐ ${got}/${mx} ดาว${note}`;
       });
       const ht = document.getElementById('home-trophy');
-      if (ht) ht.innerHTML = App.studentId && sc.total ? buildTrophyHTML() : '';
+      if (ht) { const h = App.studentId && sc.total ? buildTrophyHTML() : ''; if (ht.dataset.h !== h) { ht.dataset.h = h; ht.innerHTML = h; } }
       const pt = document.getElementById('hx-prog-text');
       if (pt) pt.textContent = `${n} / 6 ด่าน`;
       const pb = document.getElementById('hx-prog-bar');
@@ -1182,7 +1220,7 @@
     async function submitPretest() {
       if (App.pre.done || !checkAllAnswered('pre', PRE_ITEMS)) return;
       const st = await sendTest('pre', { answers: readAnswers('pre', PRE_ITEMS), open: (document.getElementById('pre-open').value || '').trim() });
-      if (st) applyServerState(st);
+      if (st) { applyServerState(st); celebrate(500); }
     }
 
     // ==================== ตั๋วออก (EXIT TICKET) ส่งท้ายคาบ แยกจาก Post-test ====================
@@ -1214,11 +1252,10 @@
           <div class="rounded-2xl p-6 text-center space-y-4" style="background:#F0FDFA;border:2px solid #5EEAD4">
             <div class="text-4xl">🎫</div>
             <h3 class="font-heading font-bold text-2xl" style="color:#134E4A">✅ ส่งตั๋วออกแล้ว</h3>
-            <div class="text-left bg-white rounded-2xl border border-slate-200 p-4 max-w-xl mx-auto"><p class="text-sm text-slate-500 mb-1">คำตอบของคุณ</p><p id="exit-echo" class="text-base text-slate-800" style="overflow-wrap:anywhere"></p></div>
+            ${answerCardHTML(false)}
             <p class="text-base text-slate-700">คว่ำหน้าจอแล้วรอฟังครู คืนนี้ทบทวน<strong>${(/\| ทบทวน: (ตอนที่ [123])$/.exec(sent) || ['', 'ตอนที่ยังไม่ชัด'])[1]}</strong> แล้วทำ <strong>Post-test ภายในคืนนี้</strong></p>
             <button onclick="switchView('home')" class="btn-gold" style="max-width:320px;margin:0 auto">🏠 กลับหน้าหลัก</button>
           </div>`;
-        document.getElementById('exit-echo').textContent = sent;
         return;
       }
       box.innerHTML = `
@@ -1257,6 +1294,24 @@
       applyServerState(st);
       updateHomeBadges();
       if (App.currentView === 'exitticket') { renderExitTicket(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      celebrate(500);
+    }
+
+    // ประเมินตนเอง: ประโยคสั้นที่ขึ้นต้นด้วย "ฉัน" (ค่าที่ส่งยังเป็นระดับ 4–1 เหมือนเดิม)
+    const SELF_LEVELS = [
+      ['ระดับ 4 (ดีมาก)', 'ดีมาก', 'ฉันอธิบายเหตุผลได้ และบอกได้ว่า<b>ถ้าใช้อีกแบบจะเกิดปัญหาอะไร</b>', ['#065F46', '#D1FAE5']],
+      ['ระดับ 3 (ดี)', 'ดี', 'ฉัน<b>อธิบายเหตุผลจากสายโซ่ได้</b> แต่ยังบอกไม่ได้ว่าถ้าใช้อีกแบบจะเป็นอย่างไร', ['#075985', '#E0F2FE']],
+      ['ระดับ 2 (พอใช้)', 'พอใช้', 'ฉัน<b>เลือกแบบได้ถูก</b> แต่ยังอธิบายเหตุผลไม่ครบ', ['#92400E', '#FEF3C7']],
+      ['ระดับ 1 (ต้องพัฒนา)', 'ขอทบทวน', 'ฉัน<b>ยังเลือกไม่ถูก</b>ว่าควรใช้แบบใด', ['#9F1239', '#FFE4E6']]
+    ];
+    const PART_NAMES = { 'ตอนที่ 1': 'พอลิเมอร์ผสม vs. โคพอลิเมอร์', 'ตอนที่ 2': 'โฮโมพอลิเมอร์ vs. โคพอลิเมอร์', 'ตอนที่ 3': 'ศูนย์ทดสอบวัสดุพอลิเมอร์' };
+    const escHTML = v => String(v || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    // แยกคำตอบเป็นหัวข้อ ให้อ่านง่าย
+    function answerCardHTML(withSelf) {
+      const raw = (App.post.conveyorAns || '').trim(), m = /^(แบบสุ่ม|แบบบล็อก): ([\s\S]*?)(?: \| ทบทวน: (ตอนที่ [123]))?$/.exec(raw);
+      const rows = !raw ? [['🎫 ตั๋วออก', 'ยังไม่ได้ส่ง']] : m ? [['🎫 แบบที่เลือก', `<b>${m[1]}</b>`], ['💬 เหตุผล', escHTML(m[2])]].concat(m[3] ? [['🔁 จะทบทวน', `<b>${m[3]}</b> <span class="whitespace-nowrap">${PART_NAMES[m[3]]}</span>`]] : []) : [['🎫 ตั๋วออก', escHTML(raw)]];
+      if (withSelf) { const s = SELF_LEVELS.find(l => l[0] === App.post.cerSelf); rows.push(['🪞 ประเมินตนเอง', s ? `<span class="font-heading font-bold text-sm rounded-lg px-2 py-0.5" style="color:${s[3][0]};background:${s[3][1]}">${s[1]}</span> <span>${s[2]}</span>` : 'ไม่ได้เลือก']); }
+      return `<div class="text-left max-w-2xl mx-auto bg-white rounded-2xl border-2 border-slate-200 overflow-hidden">` + rows.map(([a, b], i) => `<div class="flex flex-col sm:flex-row gap-0.5 sm:gap-3 px-4 py-2.5 ${i ? 'border-t border-slate-200' : ''}"><div class="text-sm font-bold text-slate-500" style="flex:none;width:130px">${a}</div><div class="text-base text-slate-900 leading-relaxed" style="overflow-wrap:anywhere;min-width:0">${b}</div></div>`).join('') + '</div>';
     }
 
     function renderPosttest() {
@@ -1274,14 +1329,13 @@
               <div class="bg-white p-3 rounded-2xl border border-sky-200"><p class="text-xs text-sky-700 font-bold">พัฒนาการ</p><p class="text-2xl font-heading font-bold text-sky-600">${App.pre.done ? (diff >= 0 ? '+' + diff : diff) : '-'}</p></div>
             </div>
             ${buildPostReviewHTML()}
-            <p class="text-sm text-slate-700">ประเมินตนเองการอธิบาย: <strong>${App.post.cerSelf || '-'}</strong> | ตั๋วออก: <strong id="post-conveyor-echo"></strong></p>
+            <div class="space-y-2"><p class="text-left max-w-2xl mx-auto font-heading font-bold text-base text-slate-900">📋 คำตอบของคุณ</p>${answerCardHTML(true)}</div>
             ${buildTrophyHTML()}
             <div class="flex flex-wrap justify-center gap-3 pt-2 no-print">
               <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-sky-600 text-white font-heading font-bold text-sm cursor-pointer">🖨️ พิมพ์ใบสรุปผล PDF</button>
               <button onclick="switchView('home')" class="px-5 py-2.5 rounded-xl bg-slate-800 text-white font-heading font-bold text-sm cursor-pointer">🏠 กลับหน้าหลัก</button>
             </div>
           </div>`;
-        document.getElementById('post-conveyor-echo').textContent = App.post.conveyorAns || 'ยังไม่ได้ส่ง';
         return;
       }
 
@@ -1293,11 +1347,11 @@
         <div class="rounded-2xl border-2 border-emerald-200 p-4 sm:p-5 space-y-4 bg-emerald-50/40">
           <span class="inline-block px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-heading font-bold">ประเมินตนเอง</span>
           <div>
-            <p class="text-sm sm:text-base font-heading font-bold text-slate-900 mb-2">วันนี้คุณอธิบายได้ระดับใด</p>
-            <p class="text-sm text-slate-700 mb-3 leading-relaxed"><b>4</b> มีหลักฐาน เหตุผลจากสายโซ่ และผลถ้าเปลี่ยนแบบครบ · <b>3</b> มีหลักฐานและเหตุผล แต่ผลถ้าเปลี่ยนแบบยังไม่ชัด · <b>2</b> เหตุผลยังไม่ครบ หรือไม่มีหลักฐาน · <b>1</b> ยังเชื่อมสายโซ่กับสมบัติไม่ได้</p>
-            <div class="flex flex-wrap gap-2 text-xs sm:text-sm">
-              ${['ระดับ 4 (ดีมาก)', 'ระดับ 3 (ดี)', 'ระดับ 2 (พอใช้)', 'ระดับ 1 (ต้องพัฒนา)'].map(lv => `
-                <label class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-300 cursor-pointer"><input type="radio" name="post-cer" value="${lv}" class="accent-emerald-600"/><span>${lv}</span></label>
+            <p class="text-base sm:text-lg font-heading font-bold text-slate-900">ตอนนี้ข้อใดตรงกับฉันที่สุด</p>
+            <p class="text-sm text-slate-600 mb-3">นึกถึงตอนที่กลุ่มเลือกวัสดุให้ลูกค้า แล้วเลือก 1 ข้อ ไม่มีผลต่อคะแนน</p>
+            <div class="space-y-2">
+              ${SELF_LEVELS.map(([v, tag, txt, c]) => `
+                <label class="flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-white border-2 border-slate-200 cursor-pointer"><input type="radio" name="post-cer" value="${v}" style="width:20px;height:20px;flex:none;accent-color:#059669"/><span class="font-heading font-bold text-xs sm:text-sm text-center rounded-lg py-1" style="flex:none;width:92px;color:${c[0]};background:${c[1]}">${tag}</span><span class="text-sm sm:text-base text-slate-900 leading-snug">${txt}</span></label>
               `).join('')}
             </div>
           </div>
@@ -1317,6 +1371,7 @@
       if (!st) return;
       applyServerState(st);
       if (App.currentView === 'posttest') { renderPosttest(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      celebrate(500);
     }
 
 
@@ -1346,29 +1401,134 @@
           <div style="font-size:54px">🏆</div>
           <h3 class="font-heading" style="font-size:22px;font-weight:700;margin:6px 0">ผ่านครบ 3 ตอนเพื่อรับถ้วย</h3>
           <p class="font-heading" style="margin:0 0 12px;font-size:18px;font-weight:700;color:#92400E">ดาวสะสมตอนนี้ ⭐ ${sc.total}/14</p>${rows}${path}</div>`;
-      const t = sc.trophy, miss = [];
+      const t = sc.trophy, miss = []; // เนื้อหาในใบเกียรติบัตรวาดใน certLayers()
       if (!App.pre.done) miss.push('Pre-test');
       if (!(App.post.conveyorAns || '').trim()) miss.push('ตั๋วออก');
       if (!App.post.done) miss.push('Post-test');
-      const conf = Array.from({ length: 28 }, (_, i) => `<span class="hx-conf" style="left:${(i * 37) % 100}%;background:${['#F59E0B', '#EC4899', '#22C55E', '#38BDF8', '#A78BFA'][i % 5]};animation-delay:${(i % 7) * 0.18}s"></span>`).join('');
-      const badges = sc.badges.map(b => `<span style="display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid #E2E8F0;border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:700">${b.icon} ${b.name}</span>`).join(' ');
-      return `<div class="hx-trophy" style="background:${t.bg};border:3px solid ${t.ring}">${t.key === 'gold' ? conf : ''}
-        <div class="cup">🏆</div>
-        <div class="font-heading" style="display:inline-block;margin-top:8px;padding:4px 14px;border-radius:999px;background:#fff;border:2px solid ${t.ring};font-weight:700">${t.icon} ${t.name}</div>
-        <h3 class="font-heading" style="font-size:26px;font-weight:700;margin:12px 0 6px">${t.title}</h3>
-        <p style="font-size:15.5px;color:#334155;margin:0 auto 14px;max-width:620px">${t.msg}</p>
-        <p class="font-heading" style="font-size:22px;font-weight:700;color:#92400E;margin:0 0 12px">ดาวสะสมทั้งหมด ⭐ ${sc.total}/14</p>
-        ${rows}${path}
-        <div style="margin-bottom:16px">${badges}</div>
-        ${miss.length ? `<p style="font-size:15px;font-weight:700;color:#334155;margin:0">🔒 ใบเกียรติบัตรจะเปิดเมื่อส่ง ${miss.join(' · ')}</p>` : '<button onclick="downloadCertificate()" class="btn-gold" style="max-width:420px;margin:0 auto">🏆 ดาวน์โหลดใบเกียรติบัตร (PNG)</button>'}</div>`;
+      setTimeout(startCert, 0);
+      return `<div class="space-y-4">
+        <canvas class="cert-cv" width="600" height="625" role="img" aria-label="${t.title} ${t.name} ดาวสะสม ${sc.total} จาก 14 ดวง" style="width:100%;max-width:620px;height:auto;display:block;margin:0 auto;border-radius:28px;box-shadow:0 14px 30px rgba(15,23,42,.25)"></canvas>
+        <button onclick="Cheer.play('${t.key}')" class="no-print font-heading" style="display:block;margin:14px auto 0;background:#fff;border:2px solid #CBD5E1;border-radius:999px;padding:8px 18px;font-weight:700;font-size:14.5px;color:#334155;cursor:pointer">🔊 ฟังเสียงฉลอง</button>
+        ${miss.length ? `<p class="text-center" style="font-size:15px;font-weight:700;color:#334155;margin:0">🔒 ดาวน์โหลดได้เมื่อส่ง ${miss.join(' · ')}</p>` : '<button onclick="downloadCertificate()" class="btn-gold no-print" style="max-width:420px;margin:0 auto;display:block">🏆 ดาวน์โหลดใบเกียรติบัตร (PNG)</button>'}
+        ${path ? `<div class="text-center no-print">${path}</div>` : ''}</div>`;
     }
 
-    // ใบเกียรติบัตรแบบ "เกมปลดล็อก" (วาดด้วย canvas · ไม่มีชื่อนักเรียน)
+    // ใบเกียรติบัตร: วาดด้วย canvas ชุดเดียว ใช้ทั้งบนจอ (ริบบิ้นเคลื่อนไหว) และไฟล์ PNG จึงหน้าตาเหมือนกัน · ไม่มีชื่อนักเรียน
     const CERT_THEME = {
-      gold:   { t: ['#FDE68A', '#F59E0B', '#B45309'], rib: ['#FDE047', '#F59E0B'], bg: ['#8B5CF6', '#6D28D9'], base: '#7C3AED', glow: '#FDE68A' },
-      silver: { t: ['#F8FAFC', '#94A3B8', '#475569'], rib: ['#F1F5F9', '#94A3B8'], bg: ['#60A5FA', '#2563EB'], base: '#3B82F6', glow: '#E0F2FE' },
-      bronze: { t: ['#FED7AA', '#EA580C', '#7C2D12'], rib: ['#FDBA74', '#EA580C'], bg: ['#2DD4BF', '#0F766E'], base: '#14B8A6', glow: '#FEF3C7' }
+      gold:   { t: ['#FDE68A', '#F59E0B', '#B45309'], rib: ['#FDE047', '#F59E0B'], bg: ['#8B5CF6', '#6D28D9'], glow: '#FDE68A', l2: 'คุณคือสุดยอดนักออกแบบโคพอลิเมอร์', msg: ['ทบทวนจนได้ดาวครบ 14 ดวง', 'และใช้หลักฐานจากการทดลองเลือกวัสดุได้ยอดเยี่ยม'] },
+      silver: { t: ['#F8FAFC', '#94A3B8', '#475569'], rib: ['#F1F5F9', '#94A3B8'], bg: ['#60A5FA', '#2563EB'], glow: '#E0F2FE', l2: 'คุณคือนักเคมีวัสดุฝีมือดี', msg: ['ผ่านการทดลองครบทั้ง 3 ตอน', 'และเชื่อมโยงการจัดเรียงกับสมบัติได้ดีมาก'] },
+      bronze: { t: ['#FED7AA', '#EA580C', '#7C2D12'], rib: ['#FDBA74', '#EA580C'], bg: ['#2DD4BF', '#0F766E'], glow: '#FEF3C7', l2: 'คุณผ่านเส้นทางนักเคมีวัสดุครบแล้ว', msg: ['ผ่านการทดลองครบทั้ง 3 ตอน', 'ทบทวนเก็บดาวเพิ่ม แล้วลุ้นถ้วยใบถัดไป'] }
     };
+    const CW = 1200, CH = 1250, CX = 600, CY = 300;
+    const RIBBONS = (() => { let s = 7; const R = () => (s = (s * 16807) % 2147483647) / 2147483647, C = ['#FDE047', '#F472B6', '#4ADE80', '#7DD3FC', '#FB923C', '#FFFFFF'];
+      return Array.from({ length: 64 }, (_, i) => ({ x: (i + R()) / 64 * CW, y: R() * (CH + 260), v: 90 + R() * 100, sw: 16 + R() * 30, ph: R() * 6.3, c: C[i % 6], curl: i % 3 === 0, len: 80 + R() * 70, w: 14 + R() * 9, h: 24 + R() * 12, sp: 1 + R() * 2 })); })();
+    const CERT_STARS = [[120, 190, 38], [1075, 215, 42], [92, 420, 24], [1115, 455, 26], [255, 330, 24], [945, 345, 26], [225, 78, 18], [985, 70, 20]];
+    function drawRibbons(ctx, time) {
+      RIBBONS.forEach(b => {
+        const y = (b.y + b.v * time) % (CH + 260) - 160, x = b.x + Math.sin(time * 1.1 + b.ph) * b.sw;
+        ctx.save(); ctx.globalAlpha = 0.95; ctx.translate(x, y);
+        if (b.curl) {
+          ctx.beginPath(); for (let k = 0; k <= 18; k++) { const q = k / 18; ctx.lineTo(Math.sin(q * 9 + time * 2.4 + b.ph) * 15, q * b.len); }
+          ctx.strokeStyle = b.c; ctx.lineWidth = 10; ctx.lineCap = ctx.lineJoin = 'round'; ctx.stroke();
+        } else { ctx.rotate(b.ph + time * b.sp * 0.8); ctx.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(time * b.sp + b.ph))); ctx.fillStyle = b.c; certRound(ctx, -b.w / 2, -b.h / 2, b.w, b.h, 4); ctx.fill(); }
+        ctx.restore();
+      });
+    }
+    let certCache = { key: '' };
+    async function certLayers() {
+      const sc = computeStars(); if (!sc.trophy) return null;
+      const key = JSON.stringify([sc.trophy.key, sc.total, sc.st, sc.badges.map(b => b.name), App.studentId]);
+      if (certCache.key === key) return certCache;
+      const th = CERT_THEME[sc.trophy.key], P = 'Prompt, Sarabun, sans-serif', S = 'Sarabun, Prompt, sans-serif', K = '"Chakra Petch", Prompt, sans-serif', cx = CX, INK = '#1E1B4B';
+      try { await Promise.all(['800 40px Prompt', '700 40px Prompt', '600 30px Prompt', '500 20px Sarabun', '700 30px Sarabun', '700 30px "Chakra Petch"'].map(f => document.fonts.load(f, 'กขA'))); } catch (e) {}
+      const img = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(certTrophySVG(th.t)); });
+      const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+      const cup = mk(400, 400), glow = mk(500, 500), fg = mk(CW, CH);
+      let ctx = cup.getContext('2d'); if (img) { ctx.shadowColor = 'rgba(15,10,60,.45)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 14; ctx.drawImage(img, 30, 20, 340, 340); }
+      ctx = glow.getContext('2d'); const gl = ctx.createRadialGradient(250, 250, 0, 250, 250, 250); gl.addColorStop(0, th.glow); gl.addColorStop(0.3, th.glow + 'AA'); gl.addColorStop(1, th.glow + '00'); ctx.fillStyle = gl; ctx.fillRect(0, 0, 500, 500);
+      ctx = fg.getContext('2d');
+      // ป้าย ACHIEVEMENT UNLOCKED
+      ctx.save(); ctx.translate(cx, 78); ctx.rotate(-0.035); ctx.font = `700 34px ${K}`; if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '6px';
+      const tag = 'ACHIEVEMENT UNLOCKED', tw = ctx.measureText(tag).width + 150;
+      ctx.fillStyle = '#000'; certRound(ctx, -tw / 2, -28, tw, 72, 14); ctx.fill(); ctx.fillStyle = INK; certRound(ctx, -tw / 2, -36, tw, 72, 14); ctx.fill();
+      ctx.fillStyle = '#FDE047'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tag, 0, 2); if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '0px';
+      certStar(ctx, -tw / 2 + 40, 0, 15, '#FDE047'); certStar(ctx, tw / 2 - 40, 0, 15, '#FDE047'); ctx.restore();
+      // แถบชื่อถ้วยและดาวรวม
+      ctx.font = `800 54px ${P}`; const nm = `${sc.trophy.name}  ·  `, tot = `${sc.total}/14`, nw = ctx.measureText(nm).width, tt = nw + 66 + ctx.measureText(tot).width;
+      const rw = tt + 150, rx = cx - rw / 2, ry = 478, rh = 100;
+      const rib = (dy, fill) => { ctx.beginPath(); ctx.moveTo(rx, ry + dy); ctx.lineTo(rx + rw, ry + dy); ctx.lineTo(rx + rw - 28, ry + dy + rh / 2); ctx.lineTo(rx + rw, ry + dy + rh); ctx.lineTo(rx, ry + dy + rh); ctx.lineTo(rx + 28, ry + dy + rh / 2); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
+      rib(9, INK); const rg = ctx.createLinearGradient(0, ry, 0, ry + rh); rg.addColorStop(0, th.rib[0]); rg.addColorStop(1, th.rib[1]); rib(0, rg); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; const sx = cx - tt / 2; ctx.fillText(nm, sx, ry + rh / 2 + 4); certStar(ctx, sx + nw + 26, ry + rh / 2, 28, '#FFFFFF', INK); ctx.fillText(tot, sx + nw + 66, ry + rh / 2 + 4);
+      // การ์ดขาว
+      const bx = 62, by = 618, bw = CW - 124, bh = 580;
+      ctx.fillStyle = INK; certRound(ctx, bx, by + 13, bw, bh, 34); ctx.fill(); ctx.fillStyle = '#FFFFFF'; certRound(ctx, bx, by, bw, bh, 34); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.textBaseline = 'alphabetic';
+      const line = (txt, y, w, z, f, col) => { certFit(ctx, txt, w, z, f, bw - 90); ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.fillText(txt, cx, y); };
+      line('ขอแสดงความยินดี!', by + 72, 700, 42, P, '#6D28D9'); line(th.l2, by + 140, 800, 56, P, INK);
+      th.msg.forEach((m, i) => line(m, by + 200 + i * 46, 500, 34, S, '#475569'));
+      STAGE_LABELS.forEach(([k, l], i) => {
+        const w = 286, h = 122, x = cx - (3 * w + 2 * 26) / 2 + i * (w + 26), y = by + 278;
+        ctx.fillStyle = INK; certRound(ctx, x, y + 8, w, h, 22); ctx.fill(); ctx.fillStyle = '#fff'; certRound(ctx, x, y, w, h, 22); ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+        ctx.textAlign = 'center'; ctx.fillStyle = '#4C1D95'; ctx.font = `600 32px ${P}`; ctx.fillText(l, x + w / 2, y + 47);
+        ctx.font = `700 42px ${P}`; const v = `${sc.st[k]}/${STAR_MAX[k]}`, vw = ctx.measureText(v).width; certStar(ctx, x + w / 2 - vw / 2 - 12, y + 84, 23, '#FBBF24', '#B45309'); ctx.textAlign = 'left'; ctx.fillStyle = '#B45309'; ctx.fillText(v, x + w / 2 - vw / 2 + 22, y + 99);
+      });
+      const items = sc.badges.length ? sc.badges.map(b => `${b.icon} ${b.name}`) : ['ผ่านครบ 3 ตอน']; ctx.font = `600 29px ${P}`;
+      const ws = items.map(q => ctx.measureText(q).width + 52); let px = cx - (ws.reduce((p, q) => p + q, 0) + 18 * (items.length - 1)) / 2;
+      items.forEach((q, i) => { const y = by + 438; ctx.fillStyle = INK; certRound(ctx, px, y + 6, ws[i], 60, 30); ctx.fill(); ctx.fillStyle = '#FDE047'; certRound(ctx, px, y, ws[i], 60, 30); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke(); ctx.textAlign = 'center'; ctx.fillStyle = INK; ctx.fillText(q, px + ws[i] / 2, y + 40); px += ws[i] + 18; });
+      line(`เรื่อง โคพอลิเมอร์ · ${new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' })} · รหัส ${App.studentId || '-'}`, by + 550, 600, 27, S, '#64748B');
+      certCache = { key, th, cup, glow, fg };
+      return certCache;
+    }
+    // ลำดับชั้น: แสงหมุน → แสงเรือง → ดาวกะพริบ → ถ้วยลอย → ริบบิ้นตก → ข้อความ (อยู่บนสุด จึงอ่านได้ตลอด)
+    function paintCert(cv, L, time) {
+      const c = cv.getContext('2d'); c.save(); c.setTransform(cv.width / CW, 0, 0, cv.height / CH, 0, 0);
+      c.fillStyle = L.th.bg[0]; c.fillRect(0, 0, CW, CH);
+      c.fillStyle = L.th.bg[1]; c.beginPath();
+      for (let i = 0; i < 18; i++) { const a = i * Math.PI / 9 + time * 0.09, b = a + Math.PI / 18; c.moveTo(CX, CY); c.lineTo(CX + Math.cos(a) * 1500, CY + Math.sin(a) * 1500); c.lineTo(CX + Math.cos(b) * 1500, CY + Math.sin(b) * 1500); c.closePath(); }
+      c.fill();
+      const g = 900 + Math.sin(time * 2) * 90; c.globalAlpha = 0.86 + 0.14 * Math.sin(time * 2); c.drawImage(L.glow, CX - g / 2, CY - g / 2, g, g); c.globalAlpha = 1;
+      CERT_STARS.forEach(([x, y, r], i) => { const k = 0.82 + 0.28 * Math.sin(time * 2.6 + i * 1.7); certStar(c, x, y + Math.sin(time * 1.3 + i) * 8, r * k, '#FDE047', '#F59E0B', Math.sin(time * 0.9 + i) * 0.35); });
+      drawRibbons(c, time);
+      const s = 1 + 0.025 * Math.sin(time * 2.2), w = 400 * s; c.save(); c.translate(CX, CY + Math.sin(time * 1.8) * 9); c.rotate(Math.sin(time * 1.4) * 0.03); c.drawImage(L.cup, -w / 2, -w / 2, w, w); c.restore();
+      [[-92, -88], [104, -40], [-52, 72], [66, 96], [20, -124]].forEach(([dx, dy], i) => { const q = Math.max(0, Math.sin(time * 2.4 + i * 2.1)) * 20; if (q < 1) return; c.fillStyle = '#fff'; c.beginPath(); for (let j = 0; j < 8; j++) { const a = j * Math.PI / 4, z = j % 2 ? q * 0.22 : q; c.lineTo(CX + dx + Math.cos(a) * z, CY + dy + Math.sin(a) * z); } c.closePath(); c.fill(); });
+      c.drawImage(L.fg, 0, 0); c.restore();
+    }
+    // เคลื่อนไหวเฉพาะตอนที่เห็นใบเกียรติบัตรบนจอ
+    let certRun = false;
+    async function startCert() {
+      if (certRun) return; certRun = true;
+      const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; let last = -1;
+      const frame = async now => {
+        const list = [...document.querySelectorAll('.cert-cv')].filter(c => c.offsetParent !== null);
+        if (!list.length) { certRun = false; return; }
+        if (now - last > 32) { last = now; const L = await certLayers(); if (L) list.forEach(c => { const b = c.getBoundingClientRect(); if (!(b.bottom > 0 && b.top < innerHeight) && c.dataset.p) return;
+          const w = Math.min(CW, Math.round(b.width * Math.min(2.5, window.devicePixelRatio || 1) / 50) * 50) || 600; if (c.width !== w) { c.width = w; c.height = Math.round(w * CH / CW); }
+          paintCert(c, L, now / 1000); c.dataset.p = '1'; }); }
+        if (still) { certRun = false; return; }
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }
+    function closeCelebrate() { const m = document.getElementById('celebrate-modal'); if (m) m.remove(); }
+    // ฉลองเมื่อได้ถ้วยใบใหม่ หรือเมื่อใบเกียรติบัตรเปิดให้ดาวน์โหลด (ครั้งละ 1 หน ต่อรหัส)
+    function celebrate(delay) {
+      const sc = computeStars(); if (!sc.trophy || !App.studentId) return;
+      const key = 'copolymer_cheer_v1_' + App.studentId, rank = { bronze: 1, silver: 2, gold: 3 }[sc.trophy.key]; let old = {};
+      try { old = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
+      const up = rank > (old.rank || 0), open = sc.allDone && !old.open; if (!up && !open) return;
+      try { localStorage.setItem(key, JSON.stringify({ rank: Math.max(rank, old.rank || 0), open: sc.allDone })); } catch (e) {}
+      setTimeout(() => {
+        closeCelebrate();
+        const m = document.createElement('div'); m.id = 'celebrate-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', `ได้รับ${sc.trophy.name}`);
+        m.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(15,10,50,.78);overflow:auto;padding:16px;display:flex';
+        m.innerHTML = `<div style="margin:auto;width:min(560px,100%,calc((100vh - 150px) * .96));min-width:min(300px,100%)">
+          <canvas class="cert-cv" width="600" height="625" role="img" aria-label="${sc.trophy.name} ดาวสะสม ${sc.total} จาก 14 ดวง" style="width:100%;height:auto;display:block;border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.5)"></canvas>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px">${sc.allDone ? '<button onclick="downloadCertificate()" class="btn-gold" style="width:auto;padding:10px 20px">🏆 ดาวน์โหลด</button>' : ''}<button onclick="closeCelebrate()" class="font-heading" style="background:#fff;color:#1E1B4B;border-radius:16px;padding:12px 26px;font-weight:700;font-size:16px;cursor:pointer">${sc.trophy.key === 'gold' ? 'ปิด' : 'ไปต่อ เก็บดาวเพิ่ม'}</button></div></div>`;
+        m.onclick = e => { if (e.target === m) closeCelebrate(); };
+        document.body.appendChild(m); startCert(); Cheer.play(sc.trophy.key);
+      }, delay || 0);
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCelebrate(); });
     function certTrophySVG(c) {
       return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="${c[2]}"/><stop offset=".35" stop-color="${c[0]}"/><stop offset=".6" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient></defs>
 <path d="M58 40 C20 40 20 95 66 100" fill="none" stroke="url(#g)" stroke-width="11" stroke-linecap="round"/><path d="M142 40 C180 40 180 95 134 100" fill="none" stroke="url(#g)" stroke-width="11" stroke-linecap="round"/>
@@ -1389,92 +1549,11 @@
     }
 
     async function downloadCertificate() {
-      const sc = computeStars();
-      if (!sc.trophy || !sc.allDone) return;
-      const t = sc.trophy, th = CERT_THEME[t.key];
-      try { await Promise.all(['800 40px Prompt', '700 40px Prompt', '500 20px Sarabun', '700 30px "Chakra Petch"'].map(f => document.fonts.load(f))); } catch (e) {}
-      const img = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(certTrophySVG(th.t)); });
-      const W = 1600, H = 1130, c = document.createElement('canvas');
-      c.width = W; c.height = H;
-      const ctx = c.getContext('2d');
-      const P = 'Prompt, Sarabun, sans-serif', S = 'Sarabun, Prompt, sans-serif', K = '"Chakra Petch", Prompt, sans-serif';
-      const INK = '#1E1B4B';
-      // พื้นหลังแสงแผ่รัศมี
-      ctx.fillStyle = th.base; ctx.fillRect(0, 0, W, H);
-      const cx = W / 2, cy = 400;
-      for (let i = 0; i < 36; i++) {
-        ctx.beginPath(); ctx.moveTo(cx, cy);
-        const a1 = i * Math.PI * 2 / 36, a2 = a1 + Math.PI * 2 / 72;
-        ctx.lineTo(cx + Math.cos(a1) * 2200, cy + Math.sin(a1) * 2200); ctx.lineTo(cx + Math.cos(a2) * 2200, cy + Math.sin(a2) * 2200);
-        ctx.closePath(); ctx.fillStyle = i % 2 ? th.bg[1] : th.bg[0]; ctx.fill();
-      }
-      const gl = ctx.createRadialGradient(cx, cy, 0, cx, cy, 450);
-      gl.addColorStop(0, th.glow); gl.addColorStop(0.25, th.glow + '99'); gl.addColorStop(1, th.glow + '00');
-      ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
-      [[150, 150, 38, -0.3], [1400, 190, 42, 0.25], [115, 360, 22, 0], [1495, 410, 24, 0.1], [290, 505, 26, 0.35], [1320, 500, 28, -0.2]].forEach(([x, y, r, rot]) => certStar(ctx, x, y, r, '#FDE047', '#F59E0B', rot));
-      // ป้าย ACHIEVEMENT UNLOCKED
-      ctx.save(); ctx.translate(cx, 105); ctx.rotate(-0.035);
-      ctx.font = `700 30px ${K}`; if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '6px';
-      const tag = 'ACHIEVEMENT UNLOCKED'; const tw = ctx.measureText(tag).width + 150;
-      ctx.fillStyle = '#000'; certRound(ctx, -tw / 2, -32 + 8, tw, 64, 14); ctx.fill();
-      ctx.fillStyle = INK; certRound(ctx, -tw / 2, -32, tw, 64, 14); ctx.fill();
-      ctx.fillStyle = '#FDE047'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tag, 0, 2);
-      if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '0px';
-      certStar(ctx, -tw / 2 + 40, 0, 14, '#FDE047'); certStar(ctx, tw / 2 - 40, 0, 14, '#FDE047');
-      ctx.restore();
-      // ถ้วย
-      if (img) { ctx.save(); ctx.globalAlpha = 0.35; ctx.filter = 'brightness(0)'; ctx.drawImage(img, cx - 145, 152, 290, 290); ctx.restore(); ctx.drawImage(img, cx - 145, 138, 290, 290); }
-      // ริบบิ้นระดับถ้วย
-      ctx.font = `800 46px ${P}`;
-      const ribText = `${t.name}  ·  ${sc.total}/14`;
-      const rw = ctx.measureText(ribText).width + 200, rx = cx - rw / 2, ry = 418, rh = 86;
-      const rib = (dy, fill) => { ctx.beginPath(); ctx.moveTo(rx, ry + dy); ctx.lineTo(rx + rw, ry + dy); ctx.lineTo(rx + rw - 24, ry + dy + rh / 2); ctx.lineTo(rx + rw, ry + dy + rh); ctx.lineTo(rx, ry + dy + rh); ctx.lineTo(rx + 24, ry + dy + rh / 2); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
-      rib(8, INK);
-      const rg = ctx.createLinearGradient(0, ry, 0, ry + rh); rg.addColorStop(0, th.rib[0]); rg.addColorStop(1, th.rib[1]);
-      rib(0, rg); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
-      ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const nameW = ctx.measureText(`${t.name}  ·  `).width, totW = ctx.measureText(ribText).width;
-      const startX = cx - (totW + 56) / 2;
-      ctx.textAlign = 'left'; ctx.fillText(`${t.name}  ·  `, startX, ry + rh / 2 + 3);
-      certStar(ctx, startX + nameW + 22, ry + rh / 2, 24, '#FFFFFF', '#1E1B4B');
-      ctx.fillText(`${sc.total}/14`, startX + nameW + 56, ry + rh / 2 + 3);
-      // การ์ดขาว
-      const bx = 110, by = 560, bw = W - 220, bh = 500;
-      ctx.fillStyle = INK; certRound(ctx, bx, by + 12, bw, bh, 30); ctx.fill();
-      ctx.fillStyle = '#FFFFFF'; certRound(ctx, bx, by, bw, bh, 30); ctx.fill();
-      ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
-      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = INK; certFit(ctx, t.title, 800, 46, P, bw - 100); ctx.fillText(t.title, cx, by + 82);
-      ctx.fillStyle = '#475569'; certFit(ctx, t.msg, 500, 25, S, bw - 120); ctx.fillText(t.msg, cx, by + 130);
-      // ดาวรายด่าน
-      const sw = 220, sh = 106, gap = 16, sx0 = cx - (3 * sw + 2 * gap) / 2, sy = by + 170;
-      STAGE_LABELS.forEach(([k, l], i) => {
-        const x = sx0 + i * (sw + gap);
-        ctx.fillStyle = INK; certRound(ctx, x, sy + 8, sw, sh, 18); ctx.fill();
-        ctx.fillStyle = '#fff'; certRound(ctx, x, sy, sw, sh, 18); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
-        ctx.fillStyle = '#4C1D95'; ctx.font = `600 22px ${P}`; ctx.textAlign = 'center'; ctx.fillText(l, x + sw / 2, sy + 40);
-        ctx.font = `700 32px ${P}`; const v = `${sc.st[k]}/${STAR_MAX[k]}`; const vw = ctx.measureText(v).width;
-        certStar(ctx, x + sw / 2 - vw / 2 - 8, sy + 77, 18, '#FBBF24', '#B45309');
-        ctx.fillStyle = '#B45309'; ctx.textAlign = 'left'; ctx.fillText(v, x + sw / 2 - vw / 2 + 18, sy + 88);
-      });
-      // ป้ายพิเศษ
-      const by2 = sy + sh + 58;
-      ctx.font = `600 23px ${P}`;
-      const items = sc.badges.length ? sc.badges.map(b => `${b.icon} ${b.name}`) : ['ผ่านครบ 3 ตอน'];
-      const widths = items.map(x => ctx.measureText(x).width + 56);
-      let bxp = cx - (widths.reduce((p, q) => p + q, 0) + 18 * (items.length - 1)) / 2;
-      items.forEach((txt, i) => {
-        const w = widths[i];
-        ctx.fillStyle = INK; certRound(ctx, bxp, by2 + 6, w, 54, 27); ctx.fill();
-        ctx.fillStyle = '#FDE047'; certRound(ctx, bxp, by2, w, 54, 27); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
-        ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, bxp + w / 2, by2 + 28);
-        bxp += w + 18;
-      });
-      ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = '#64748B'; ctx.font = `500 20px ${S}`; ctx.textAlign = 'center';
-      ctx.fillText(`สื่อการเรียนรู้เชิงโต้ตอบ ชุดกิจกรรมการทดลองเสมือนจริง เรื่อง โคพอลิเมอร์ (POE) · มอบให้ ณ วันที่ ${new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' })}`, cx, by + bh - 34);
-      ctx.textAlign = 'right'; ctx.fillStyle = '#A1A1AA'; ctx.font = `600 17px ${K}`;
-      ctx.fillText(`ID ${App.studentId || '-'}`, bx + bw - 28, by + bh - 14);
+      if (!computeStars().allDone) return;
+      const L = await certLayers(); if (!L) return;
+      const c = document.createElement('canvas'); c.width = CW; c.height = CH;
+      paintCert(c, L, 3.1);
+      Cheer.play(computeStars().trophy.key);
       const a = document.createElement('a');
       a.download = `Certificate_Copolymer_${(App.studentId || 'student').replace(/[^\w\-]/g, '_')}.png`;
       a.href = c.toDataURL('image/png');
