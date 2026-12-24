@@ -65,7 +65,7 @@
     <div class="card kpi"><div class="l">ผ่านตอนที่ 1 แล้ว (จากผู้ที่เข้าระบบ)</div><div class="num" id="sP1" style="color:#047857"></div></div>
   </div>
   <div class="card"><h2>ความรู้เดิมของผู้เรียน (Prior knowledge)</h2><p class="sub" id="sSub"></p><div id="sBars"></div></div>
-  <div class="card" style="border-color:#FCD34D;background:#FFFBEB"><h2>คำถามทบทวนความรู้เดิม</h2><p id="sAsk" style="font-size:26px;font-weight:700;line-height:1.5;margin:8px 0 4px"></p></div>
+  <div class="card" style="border-color:#FCD34D;background:#FFFBEB"><h2>คำถามทบทวนความรู้เดิม</h2><ol id="sAsk" style="font-size:24px;font-weight:700;line-height:1.5;margin:10px 0 0;padding-left:34px;display:grid;gap:12px"><li>พอลิเมอร์ผสม (Polymer blend) กับโคพอลิเมอร์ (Copolymer) แตกต่างกันอย่างไร เมื่อพิจารณาจากโครงสร้างและการยึดเหนี่ยวของ<span style="white-space:nowrap">สายโซ่พอลิเมอร์</span></li><li>โคพอลิเมอร์ที่มีชนิดและสัดส่วนของมอนอเมอร์เหมือนกัน แต่มีการจัดเรียงมอนอเมอร์ต่างกัน มีสมบัติเหมือนหรือแตกต่างกัน เพราะเหตุใด</li></ol></div>
 </main>
 
 <main id="screen" hidden>
@@ -150,7 +150,6 @@
     $('sPre').textContent = `${pr.length}/${n} คน`; $('sP1').textContent = `${c(r => r.completed.part1)}/${n} คน`;
     $('sSub').textContent = pr.length ? `ร้อยละของผู้เรียนที่ตอบ Pre-test ได้สอดคล้องกับแนวคิดทางวิทยาศาสตร์ครบทุกข้อในแต่ละแนวคิด (n = ${pr.length})` : 'ยังไม่มีผู้ส่ง Pre-test';
     $('sBars').innerHTML = pr.length ? [['แนวคิดที่ 1 การยึดเหนี่ยวในพอลิเมอร์ผสม (Polymer blend) และโคพอลิเมอร์ (Copolymer)', A], ['แนวคิดที่ 2 ความสัมพันธ์ระหว่างการจัดเรียงมอนอเมอร์ในสายโซ่กับสมบัติของโคพอลิเมอร์', Z]].map(([l, v]) => `<div style="font-weight:700;font-size:20px;margin-top:14px">${l}</div><div class="row" style="grid-template-columns:1fr 92px"><div class="bar" style="height:34px"><i style="width:${v}%;background:#0284C7"></i></div><span class="num" style="font-size:26px">${v}%</span></div>`).join('') : '';
-    $('sAsk').textContent = A <= Z ? '“พอลิเมอร์ผสมกับโคพอลิเมอร์ มีการยึดเหนี่ยวระหว่างองค์ประกอบทั้งสองชนิดแตกต่างกันอย่างไร”' : '“โคพอลิเมอร์ที่มีชนิดและสัดส่วนของมอนอเมอร์เหมือนกัน แต่มีการจัดเรียงมอนอเมอร์ต่างกัน มีสมบัติเหมือนหรือแตกต่างกัน เพราะเหตุใด”';
     const gs = {}; list.forEach(r => { const k = ($('room').value || rooms.length < 2 ? '' : roomOf(r) + ' ') + groupOf(r); (gs[k] = gs[k] || []).push(r.stars); });
     $('groups').innerHTML = Object.keys(gs).sort((x, y) => x.localeCompare(y, 'th', { numeric: true })).map(k => bar(esc(k), avg(gs[k]) / 14 * 100, '#F59E0B', '⭐ ' + avg(gs[k]).toFixed(1))).join('') || '<p>ยังไม่มีข้อมูล</p>';
     $('cG').textContent = c(r => r.trophy === 'ถ้วยทอง'); $('cS').textContent = c(r => r.trophy === 'ถ้วยเงิน'); $('cB').textContent = c(r => r.trophy === 'ถ้วยทองแดง');
