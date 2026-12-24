@@ -37,12 +37,14 @@
   <div><h1>💻 สรุปผลการเรียน เรื่อง โคพอลิเมอร์</h1><p id="stamp">สำหรับครูผู้สอน</p></div>
   <div class="tools" id="tools" hidden>
     <select id="room" aria-label="เลือกห้อง"></select>
-    <button id="mScreen" class="on">🖥️ แสดงบนจอ</button>
+    <button id="mStart" class="on">① ต้นคาบ</button>
+    <button id="mScreen">② ท้ายคาบและหลังเรียน</button>
     <button id="mTable">📋 รายบุคคล</button>
     <button id="full">⛶ เต็มจอ</button>
     <button id="reload">🔄 อัปเดต</button>
     <button id="csv" hidden>📥 CSV</button>
     <button id="print">🖨️ พิมพ์</button>
+    <button id="demo">👁️ ดูตัวอย่าง</button>
     <button id="out">ออก</button>
   </div>
 </header>
@@ -52,12 +54,21 @@
   <h2>เข้าหน้าครู</h2>
   <input id="pw" type="password" placeholder="รหัสผ่านครู" autocomplete="current-password" aria-label="รหัสผ่านครู" />
   <button id="enter" class="gold">เข้าสู่หน้าสรุปผล →</button>
-  <button id="demo">ดูตัวอย่างหน้าจอ (ข้อมูลสมมติ)</button>
   <div id="lockErr" class="err" role="alert"></div>
 </section>
 
+<div id="demoNote" class="note" style="margin:16px 28px 0" hidden>ข้อมูลนี้เป็นตัวอย่างสมมติ ไม่ใช่ผลของนักเรียนจริง กด “กลับไปข้อมูลจริง” เพื่อออก</div>
+
+<main id="start" hidden>
+  <div class="two">
+    <div class="card kpi"><div class="l">ส่ง Pre-test แล้ว (จากผู้ที่เข้าระบบ)</div><div class="num" id="sPre" style="color:#C2410C"></div></div>
+    <div class="card kpi"><div class="l">ผ่านตอนที่ 1 แล้ว (จากผู้ที่เข้าระบบ)</div><div class="num" id="sP1" style="color:#047857"></div></div>
+  </div>
+  <div class="card"><h2>ความรู้เดิมของห้องก่อนเรียน</h2><p class="sub" id="sSub"></p><div id="sBars"></div></div>
+  <div class="card" style="border-color:#FCD34D;background:#FFFBEB"><h2>คำถามทบทวนความรู้เดิม</h2><p id="sAsk" style="font-size:26px;font-weight:700;line-height:1.5;margin:8px 0 4px"></p></div>
+</main>
+
 <main id="screen" hidden>
-  <div id="demoNote" class="note" hidden>ข้อมูลนี้เป็นตัวอย่างสมมติ ไม่ใช่ผลของนักเรียนจริง</div>
   <div class="kpis">
     <div class="card kpi"><div class="l">นักเรียนในระบบ</div><div class="num" id="kN"></div></div>
     <div class="card kpi"><div class="l">คะแนนเฉลี่ยก่อนเรียน</div><div class="num" id="kPre" style="color:#64748B"></div></div>
@@ -66,7 +77,7 @@
   </div>
   <div class="two">
     <div class="card"><h2>ความก้าวหน้าของห้อง</h2><p class="sub">จำนวนนักเรียนที่ผ่านแต่ละด่าน</p><div id="prog"></div></div>
-    <div class="card"><h2>แนวคิดที่ยังเข้าใจไม่ตรง</h2><p class="sub">ร้อยละของผู้ที่ทำทั้ง Pre-test และ Post-test ยิ่งน้อยยิ่งดี</p>
+    <div class="card"><h2>แนวคิดที่คลาดเคลื่อน (Misconceptions)</h2><p class="sub" id="misSub"></p>
       <div class="key"><span><i style="background:#94A3B8"></i>ก่อนเรียน</span><span><i style="background:#2563EB"></i>หลังเรียน</span></div><div id="mis"></div></div>
   </div>
   <div class="two">
@@ -85,7 +96,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  let rows = [], pw = '', demo = false, mode = 'screen', timer = null;
+  let rows = [], pw = '', demo = false, mode = 'start', real = [], timer = null;
   try { pw = sessionStorage.getItem('copolymer_teacher_pw') || ''; } catch (e) {}
   const ready = () => /^https:\/\/script\.google\.com\/.+\/exec$/.test(window.COPOLYMER_API || '');
   const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -111,10 +122,11 @@
       return;
     }
     if (first) { try { sessionStorage.setItem('copolymer_teacher_pw', pw); } catch (e) {} $('lockErr').textContent = ''; }
+    if (demo) return;                              // กดดูตัวอย่างระหว่างรอข้อมูล
     rows = d.rows; open(); render();
   }
   function open() { $('lock').hidden = true; $('tools').hidden = false; show(); if (!timer) timer = setInterval(() => { if (!document.hidden && !document.querySelector('[data-sure]')) load(false); }, 20000); }
-  function show() { $('screen').hidden = mode !== 'screen'; $('table').hidden = mode !== 'table'; $('csv').hidden = mode !== 'table'; $('mScreen').className = mode === 'screen' ? 'on' : ''; $('mTable').className = mode === 'table' ? 'on' : ''; }
+  function show() { $('start').hidden = mode !== 'start'; $('mStart').className = mode === 'start' ? 'on' : ''; $('screen').hidden = mode !== 'screen'; $('table').hidden = mode !== 'table'; $('csv').hidden = mode !== 'table'; $('mScreen').className = mode === 'screen' ? 'on' : ''; $('mTable').className = mode === 'table' ? 'on' : ''; }
 
   const roomOf = r => r.sid[0] + '/' + Number(r.sid.slice(1, 3)), groupOf = r => { const g = r.sid.split('-')[2]; return g === 'R' ? 'เรียนย้อนหลัง' : 'กลุ่ม ' + g.slice(1); };
   const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
@@ -131,7 +143,14 @@
     const c = f => list.filter(f).length, P = (l, k, col) => bar(l, n ? k / n * 100 : 0, col, `${k}/${n}`);
     $('prog').innerHTML = P('Pre-test', c(r => r.pre.done), '#EA580C') + P('ตอนที่ 1', c(r => r.completed.part1), '#059669') + P('ตอนที่ 2', c(r => r.completed.part2), '#0284C7') + P('ตอนที่ 3', c(r => r.completed.part3), '#7C3AED') + P('🎫 ตั๋วออก', c(r => r.post.conveyor), '#0F766E') + P('Post-test', c(r => r.post.done), '#DB2777');
     const pc = f => both.length ? Math.round(both.filter(f).length / both.length * 100) : 0;
-    $('mis').innerHTML = both.length ? [['คิดว่าแค่ผสมกันก็เหมือนต่อเป็นสายเดียว', 'm1'], ['ยังไม่เห็นว่าการจัดเรียงมีผลต่อสมบัติ', 'm2']].map(([l, k]) => `<div style="font-weight:700;font-size:18px;margin-top:12px">${l}</div>` + bar('ก่อนเรียน', pc(r => r.pre[k]), '#94A3B8', pc(r => r.pre[k]) + '%') + bar('หลังเรียน', pc(r => r.post[k]), '#2563EB', pc(r => r.post[k]) + '%')).join('') : '<p>ยังไม่มีผู้ที่ทำครบทั้งสองแบบทดสอบ</p>';
+    $('mis').innerHTML = both.length ? [['ความแตกต่างระหว่างพอลิเมอร์ผสมกับโคพอลิเมอร์', 'ไม่จำแนกการผสมเชิงกายภาพออกจากการเชื่อมด้วยพันธะโควาเลนต์ในสายโซ่เดียวกัน', 'm1'], ['ผลของการจัดเรียงมอนอเมอร์ต่อสมบัติของโคพอลิเมอร์', 'ไม่เชื่อมโยงลำดับการจัดเรียงมอนอเมอร์กับสมบัติของวัสดุ', 'm2']].map(([l, t, k]) => `<div style="font-weight:700;font-size:18px;margin-top:14px">${l}</div><div class="sub" style="margin:0">${t}</div>` + bar('ก่อนเรียน', pc(r => r.pre[k]), '#94A3B8', pc(r => r.pre[k]) + '%') + bar('หลังเรียน', pc(r => r.post[k]), '#2563EB', pc(r => r.post[k]) + '%')).join('') : '<p>ยังไม่มีผู้ที่ทำครบทั้งสองแบบทดสอบ</p>';
+    $('misSub').textContent = `ร้อยละของผู้เรียนที่ตอบคลาดเคลื่อนอย่างน้อย 1 ข้อในแต่ละแนวคิด · เฉพาะผู้ที่ทำครบทั้ง Pre-test และ Post-test (n = ${both.length})`;
+    // ต้นคาบ: ใช้ผล Pre-test อย่างเดียว ชื่อแนวคิดเป็นกลาง ไม่บอกคำตอบก่อนนักเรียนทำนาย
+    const pr = list.filter(r => r.pre.done), okp = k => pr.length ? Math.round(pr.filter(r => !r.pre[k]).length / pr.length * 100) : 0, A = okp('m1'), Z = okp('m2');
+    $('sPre').textContent = `${pr.length}/${n} คน`; $('sP1').textContent = `${c(r => r.completed.part1)}/${n} คน`;
+    $('sSub').textContent = pr.length ? `ร้อยละของผู้เรียนที่ตอบสอดคล้องกับแนวคิดทางวิทยาศาสตร์ครบทุกข้อในแนวคิดนั้น (n = ${pr.length})` : 'ยังไม่มีผู้ส่ง Pre-test';
+    $('sBars').innerHTML = pr.length ? [['แนวคิดที่ 1 การผสมกันของสาร กับการต่อเป็นสายเดียวกัน', A], ['แนวคิดที่ 2 การจัดเรียงหน่วยย่อย กับสมบัติของวัสดุ', Z]].map(([l, v]) => `<div style="font-weight:700;font-size:20px;margin-top:14px">${l}</div><div class="row" style="grid-template-columns:1fr 92px"><div class="bar" style="height:34px"><i style="width:${v}%;background:#0284C7"></i></div><span class="num" style="font-size:26px">${v}%</span></div>`).join('') : '';
+    $('sAsk').textContent = A <= Z ? '“สองสายที่พันกัน กับสายเดียวที่มีสองชนิด ต่างกันอย่างไร”' : '“ใช้ของเหมือนกัน จำนวนเท่ากัน แต่เรียงต่างกัน สมบัติจะเหมือนกันไหม เพราะอะไร”';
     const gs = {}; list.forEach(r => { const k = ($('room').value || rooms.length < 2 ? '' : roomOf(r) + ' ') + groupOf(r); (gs[k] = gs[k] || []).push(r.stars); });
     $('groups').innerHTML = Object.keys(gs).sort((x, y) => x.localeCompare(y, 'th', { numeric: true })).map(k => bar(esc(k), avg(gs[k]) / 14 * 100, '#F59E0B', '⭐ ' + avg(gs[k]).toFixed(1))).join('') || '<p>ยังไม่มีข้อมูล</p>';
     $('cG').textContent = c(r => r.trophy === 'ถ้วยทอง'); $('cS').textContent = c(r => r.trophy === 'ถ้วยเงิน'); $('cB').textContent = c(r => r.trophy === 'ถ้วยทองแดง');
@@ -160,11 +179,13 @@
   };
   $('enter').onclick = () => { pw = $('pw').value; load(true); }; $('pw').onkeydown = e => { if (e.key === 'Enter') $('enter').click(); };
   $('room').onchange = render; $('reload').onclick = () => load(false); $('print').onclick = () => window.print();
-  $('mScreen').onclick = () => { mode = 'screen'; show(); }; $('mTable').onclick = () => { mode = 'table'; show(); };
+  $('mStart').onclick = () => { mode = 'start'; show(); }; $('mScreen').onclick = () => { mode = 'screen'; show(); }; $('mTable').onclick = () => { mode = 'table'; show(); };
   $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
   $('out').onclick = () => { try { sessionStorage.removeItem('copolymer_teacher_pw'); } catch (e) {} location.reload(); };
+  // ตัวอย่างหน้าจอ: ปุ่มอยู่ในแถบเครื่องมือ จึงเห็นได้หลังใส่รหัสครูเท่านั้น
   $('demo').onclick = () => {
-    demo = true;
+    if (demo) { demo = false; rows = real; $('demo').textContent = '👁️ ดูตัวอย่าง'; render(); load(false); return; }
+    demo = true; real = rows; $('demo').textContent = '↩ กลับไปข้อมูลจริง';
     rows = Array.from({ length: 36 }, (_, i) => { const pre = [1, 2, 0, 2, 1, 3][i % 6], post = Math.min(4, pre + [2, 1, 3, 2, 2, 1][(i * 5) % 6]), d = i < 30, st = d ? 9 + (i * 7) % 6 : 6;
       return { sid: `601-${String(i + 1).padStart(2, '0')}-G${i % 6 + 1}`, pre: { done: true, score: pre, m1: pre < 2, m2: pre < 3, open: '' }, post: { done: d, attempts: d ? 1 : 0, score: d ? post : 0, score2: null, m1: post < 2, m2: post < 4, conveyor: d ? (i % 5 ? 'แบบบล็อก: ' : 'แบบสุ่ม: ') + '(คำตอบสมมติ)' : '' }, parts: {}, completed: { part1: i < 35, part2: i < 34, part3: i < 32 }, stars: st, trophy: !d ? '' : st >= 14 ? 'ถ้วยทอง' : st >= 10 ? 'ถ้วยเงิน' : 'ถ้วยทองแดง', devices: 1 }; });
     open(); render();
