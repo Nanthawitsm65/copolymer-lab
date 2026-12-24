@@ -1455,7 +1455,7 @@
       if (!App.post.done) miss.push('Post-test');
       setTimeout(startCert, 0);
       return `<div class="space-y-4">
-        <canvas class="cert-cv" width="800" height="450" role="img" aria-label="${t.title} ${t.name} ดาวสะสม ${sc.total} จาก 14 ดวง" style="width:100%;height:auto;aspect-ratio:16/9;display:block;border-radius:clamp(12px,2vw,24px);box-shadow:0 14px 30px rgba(15,23,42,.25)"></canvas>
+        <canvas class="cert-cv" width="800" height="565" role="img" aria-label="${t.title} ${t.name} ดาวสะสม ${sc.total} จาก 14 ดวง" style="width:100%;height:auto;aspect-ratio:160/113;display:block;border-radius:clamp(12px,2vw,24px);box-shadow:0 14px 30px rgba(15,23,42,.25)"></canvas>
         <button onclick="Cheer.play('${t.key}')" class="no-print font-heading" style="display:block;margin:14px auto 0;background:#fff;border:2px solid #CBD5E1;border-radius:999px;padding:8px 18px;font-weight:700;font-size:14.5px;color:#334155;cursor:pointer">🔊 ฟังเสียงฉลอง</button>
         ${miss.length ? `<p class="text-center" style="font-size:15px;font-weight:700;color:#334155;margin:0">🔒 ดาวน์โหลดได้เมื่อส่ง ${miss.join(' · ')}</p>` : '<button onclick="downloadCertificate()" class="btn-gold no-print" style="max-width:420px;margin:14px auto 0;display:block">🏆 ดาวน์โหลดใบเกียรติบัตร (PNG)</button>'}
         ${path ? `<div class="text-center no-print">${path}</div>` : ''}</div>`;
@@ -1463,14 +1463,14 @@
 
     // ใบเกียรติบัตร: วาดด้วย canvas ชุดเดียว ใช้ทั้งบนจอ (ริบบิ้นเคลื่อนไหว) และไฟล์ PNG จึงหน้าตาเหมือนกัน · ไม่มีชื่อนักเรียน
     const CERT_THEME = {
-      gold:   { t: ['#FDE68A', '#F59E0B', '#B45309'], rib: ['#FDE047', '#F59E0B'], bg: ['#8B5CF6', '#6D28D9'], glow: '#FDE68A', l2: ['คุณคือสุดยอด', 'นักออกแบบโคพอลิเมอร์'], msg: ['ทบทวนจนได้ดาวครบ 14 ดวง', 'และใช้หลักฐานจากการทดลอง', 'เลือกวัสดุได้ยอดเยี่ยม'] },
-      silver: { t: ['#F8FAFC', '#94A3B8', '#475569'], rib: ['#F1F5F9', '#94A3B8'], bg: ['#60A5FA', '#2563EB'], glow: '#E0F2FE', l2: ['คุณคือ', 'นักเคมีวัสดุฝีมือดี'], msg: ['ผ่านการทดลองครบทั้ง 3 ตอน', 'และเชื่อมโยงการจัดเรียงตัวมอนอเมอร์', 'กับสมบัติพอลิเมอร์ได้ดีมาก'] },
-      bronze: { t: ['#FED7AA', '#EA580C', '#7C2D12'], rib: ['#FDBA74', '#EA580C'], bg: ['#2DD4BF', '#0F766E'], glow: '#FEF3C7', l2: ['คุณผ่านเส้นทาง', 'นักเคมีวัสดุครบแล้ว'], msg: ['ผ่านการทดลองครบทั้ง 3 ตอน', 'ทบทวนซ้ำเพื่อเก็บดาวเพิ่ม', 'แล้วลุ้นถ้วยใบถัดไป'] }
+      gold:   { t: ['#FDE68A', '#F59E0B', '#B45309'], rib: ['#FDE047', '#F59E0B'], bg: ['#8B5CF6', '#6D28D9'], glow: '#FDE68A', l2: 'คุณคือสุดยอดนักออกแบบโคพอลิเมอร์', msg: 'ทบทวนจนได้ดาวครบ 14 ดวง และใช้หลักฐานจากการทดลองเลือกวัสดุได้ยอดเยี่ยม' },
+      silver: { t: ['#F8FAFC', '#94A3B8', '#475569'], rib: ['#F1F5F9', '#94A3B8'], bg: ['#60A5FA', '#2563EB'], glow: '#E0F2FE', l2: 'คุณคือนักเคมีวัสดุฝีมือดี', msg: 'ผ่านการทดลองครบทั้ง 3 ตอน และเชื่อมโยงการจัดเรียงตัวมอนอเมอร์กับสมบัติพอลิเมอร์ได้ดีมาก' },
+      bronze: { t: ['#FED7AA', '#EA580C', '#7C2D12'], rib: ['#FDBA74', '#EA580C'], bg: ['#2DD4BF', '#0F766E'], glow: '#FEF3C7', l2: 'คุณผ่านเส้นทางนักเคมีวัสดุครบแล้ว', msg: 'ผ่านการทดลองครบทั้ง 3 ตอน ลองทบทวนซ้ำเพื่อสะสมดาวและพิชิตถ้วยระดับสูงขึ้น' }
     };
-    const CW = 1600, CH = 900, CX = 405, CY = 365;   // CX, CY = กลางถ้วยรางวัล (ครึ่งซ้าย)
+    const CW = 1600, CH = 1130, CX = 800, CY = 290;   // CX, CY = กลางถ้วยรางวัล
     const RIBBONS = (() => { let s = 7; const R = () => (s = (s * 16807) % 2147483647) / 2147483647, C = ['#FDE047', '#F472B6', '#4ADE80', '#7DD3FC', '#FB923C', '#FFFFFF'];
       return Array.from({ length: 64 }, (_, i) => ({ x: (i + R()) / 64 * CW, y: R() * (CH + 260), v: 90 + R() * 100, sw: 16 + R() * 30, ph: R() * 6.3, c: C[i % 6], curl: i % 3 === 0, len: 80 + R() * 70, w: 14 + R() * 9, h: 24 + R() * 12, sp: 1 + R() * 2 })); })();
-    const CERT_STARS = [[95, 215, 38], [700, 235, 40], [70, 470, 24], [728, 480, 26], [165, 385, 22], [640, 375, 24], [48, 60, 20], [1545, 38, 20], [1562, 860, 22], [52, 845, 24]];
+    const CERT_STARS = [[148, 150, 40], [1402, 190, 42], [115, 360, 23], [1496, 410, 25], [290, 505, 27], [1318, 500, 29], [330, 235, 20], [1240, 90, 20]];
     function drawRibbons(ctx, time) {
       RIBBONS.forEach(b => {
         const y = (b.y + b.v * time) % (CH + 260) - 160, x = b.x + Math.sin(time * 1.1 + b.ph) * b.sw;
@@ -1496,33 +1496,34 @@
       ctx = glow.getContext('2d'); const gl = ctx.createRadialGradient(250, 250, 0, 250, 250, 250); gl.addColorStop(0, th.glow); gl.addColorStop(0.3, th.glow + 'AA'); gl.addColorStop(1, th.glow + '00'); ctx.fillStyle = gl; ctx.fillRect(0, 0, 500, 500);
       ctx = fg.getContext('2d');
       // ป้าย ACHIEVEMENT UNLOCKED
-      ctx.save(); ctx.translate(cx, 88); ctx.rotate(-0.035); ctx.font = `700 34px ${K}`; if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '6px';
+      ctx.save(); ctx.translate(cx, 90); ctx.rotate(-0.035); ctx.font = `700 34px ${K}`; if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '6px';
       const tag = 'ACHIEVEMENT UNLOCKED', tw = ctx.measureText(tag).width + 150;
       ctx.fillStyle = '#000'; certRound(ctx, -tw / 2, -28, tw, 72, 14); ctx.fill(); ctx.fillStyle = INK; certRound(ctx, -tw / 2, -36, tw, 72, 14); ctx.fill();
       ctx.fillStyle = '#FDE047'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tag, 0, 2); if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '0px';
       certStar(ctx, -tw / 2 + 40, 0, 15, '#FDE047'); certStar(ctx, tw / 2 - 40, 0, 15, '#FDE047'); ctx.restore();
       // แถบชื่อถ้วยและดาวรวม
       ctx.font = `800 54px ${P}`; const nm = `${sc.trophy.name}  ·  `, tot = `${sc.total}/14`, nw = ctx.measureText(nm).width, tt = nw + 66 + ctx.measureText(tot).width;
-      const rw = tt + 150, rx = cx - rw / 2, ry = 620, rh = 104;
+      const rw = tt + 150, rx = cx - rw / 2, ry = 442, rh = 100;
       const rib = (dy, fill) => { ctx.beginPath(); ctx.moveTo(rx, ry + dy); ctx.lineTo(rx + rw, ry + dy); ctx.lineTo(rx + rw - 28, ry + dy + rh / 2); ctx.lineTo(rx + rw, ry + dy + rh); ctx.lineTo(rx, ry + dy + rh); ctx.lineTo(rx + 28, ry + dy + rh / 2); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
       rib(9, INK); const rg = ctx.createLinearGradient(0, ry, 0, ry + rh); rg.addColorStop(0, th.rib[0]); rg.addColorStop(1, th.rib[1]); rib(0, rg); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
       ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; const sx = cx - tt / 2; ctx.fillText(nm, sx, ry + rh / 2 + 4); certStar(ctx, sx + nw + 26, ry + rh / 2, 28, '#FFFFFF', INK); ctx.fillText(tot, sx + nw + 66, ry + rh / 2 + 4);
       // การ์ดขาว
-      const bx = 800, by = 62, bw = 736, bh = 764, mx = bx + bw / 2;
+      const bx = 110, by = 580, bw = CW - 220, bh = 496, mx = cx;
       ctx.fillStyle = INK; certRound(ctx, bx, by + 13, bw, bh, 34); ctx.fill(); ctx.fillStyle = '#FFFFFF'; certRound(ctx, bx, by, bw, bh, 34); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
       ctx.textBaseline = 'alphabetic';
       const line = (txt, y, w, z, f, col) => { certFit(ctx, txt, w, z, f, bw - 60); ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.fillText(txt, mx, y); };
-      line('ขอแสดงความยินดี!', by + 88, 700, 48, P, '#6D28D9'); th.l2.forEach((m, i) => line(m, by + 176 + i * 78, 800, 62, P, INK));
-      th.msg.forEach((m, i) => line(m, by + 330 + i * 54, 500, 40, S, '#334155'));
+      line('ขอแสดงความยินดี! ' + th.l2, by + 86, 800, 56, P, INK);
+      line(th.msg, by + 142, 500, 34, S, '#334155');
       STAGE_LABELS.forEach(([k, l], i) => {
-        const w = 210, h = 136, x = mx - (3 * w + 2 * 22) / 2 + i * (w + 22), y = by + 496;
+        const w = 300, h = 126, x = mx - (3 * w + 2 * 28) / 2 + i * (w + 28), y = by + 170;
         ctx.fillStyle = INK; certRound(ctx, x, y + 8, w, h, 22); ctx.fill(); ctx.fillStyle = '#fff'; certRound(ctx, x, y, w, h, 22); ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
-        ctx.textAlign = 'center'; ctx.fillStyle = '#4C1D95'; ctx.font = `600 34px ${P}`; ctx.fillText(l, x + w / 2, y + 52);
-        ctx.font = `700 46px ${P}`; const v = `${sc.st[k]}/${STAR_MAX[k]}`, vw = ctx.measureText(v).width; certStar(ctx, x + w / 2 - vw / 2 - 12, y + 94, 24, '#FBBF24', '#B45309'); ctx.textAlign = 'left'; ctx.fillStyle = '#B45309'; ctx.fillText(v, x + w / 2 - vw / 2 + 22, y + 111);
+        ctx.textAlign = 'center'; ctx.fillStyle = '#4C1D95'; ctx.font = `600 34px ${P}`; ctx.fillText(l, x + w / 2, y + 48);
+        ctx.font = `700 46px ${P}`; const v = `${sc.st[k]}/${STAR_MAX[k]}`, vw = ctx.measureText(v).width; certStar(ctx, x + w / 2 - vw / 2 - 12, y + 87, 24, '#FBBF24', '#B45309'); ctx.textAlign = 'left'; ctx.fillStyle = '#B45309'; ctx.fillText(v, x + w / 2 - vw / 2 + 22, y + 104);
       });
-      const items = sc.badges.length ? sc.badges.map(b => `${b.icon} ${b.name}`) : ['ผ่านครบ 3 ตอน']; let bz = 30, ws; do { ctx.font = `600 ${bz}px ${P}`; ws = items.map(q => ctx.measureText(q).width + 40); bz--; } while (ws.reduce((p, q) => p + q, 0) + 14 * (items.length - 1) > 730); let px = cx - (ws.reduce((p, q) => p + q, 0) + 14 * (items.length - 1)) / 2;
-      items.forEach((q, i) => { const y = 768; ctx.fillStyle = INK; certRound(ctx, px, y + 6, ws[i], 60, 30); ctx.fill(); ctx.fillStyle = '#FDE047'; certRound(ctx, px, y, ws[i], 60, 30); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke(); ctx.textAlign = 'center'; ctx.fillStyle = INK; ctx.fillText(q, px + ws[i] / 2, y + 40); px += ws[i] + 14; });
-      line(`เรื่อง โคพอลิเมอร์ · ${new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' })} · รหัส ${App.studentId || '-'}`, by + 712, 600, 30, S, '#475569');
+      const items = sc.badges.length ? sc.badges.map(b => `${b.icon} ${b.name}`) : ['ผ่านครบ 3 ตอน']; let bz = 30, ws; do { ctx.font = `600 ${bz}px ${P}`; ws = items.map(q => ctx.measureText(q).width + 40); bz--; } while (ws.reduce((p, q) => p + q, 0) + 14 * (items.length - 1) > 1200); let px = cx - (ws.reduce((p, q) => p + q, 0) + 14 * (items.length - 1)) / 2;
+      items.forEach((q, i) => { const y = by + 326; ctx.fillStyle = INK; certRound(ctx, px, y + 6, ws[i], 60, 30); ctx.fill(); ctx.fillStyle = '#FDE047'; certRound(ctx, px, y, ws[i], 60, 30); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke(); ctx.textAlign = 'center'; ctx.fillStyle = INK; ctx.fillText(q, px + ws[i] / 2, y + 40); px += ws[i] + 14; });
+      line(`สื่อการเรียนรู้เชิงโต้ตอบ ชุดกิจกรรมการทดลองเสมือนจริง เรื่อง โคพอลิเมอร์ (POE) · มอบให้ ณ วันที่ ${new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' })}`, by + 440, 500, 27, S, '#475569');
+      ctx.textAlign = 'right'; ctx.font = `600 22px ${S}`; ctx.fillStyle = '#64748B'; ctx.fillText(`ID ${App.studentId || '-'}`, bx + bw - 28, by + 480);
       certCache = { key, th, cup, glow, fg };
       return certCache;
     }
@@ -1536,8 +1537,8 @@
       const g = 900 + Math.sin(time * 2) * 90; c.globalAlpha = 0.86 + 0.14 * Math.sin(time * 2); c.drawImage(L.glow, CX - g / 2, CY - g / 2, g, g); c.globalAlpha = 1;
       CERT_STARS.forEach(([x, y, r], i) => { const k = 0.82 + 0.28 * Math.sin(time * 2.6 + i * 1.7); certStar(c, x, y + Math.sin(time * 1.3 + i) * 8, r * k, '#FDE047', '#F59E0B', Math.sin(time * 0.9 + i) * 0.35); });
       drawRibbons(c, time);
-      const s = 1 + 0.025 * Math.sin(time * 2.2), w = 520 * s; c.save(); c.translate(CX, CY + Math.sin(time * 1.8) * 9); c.rotate(Math.sin(time * 1.4) * 0.03); c.drawImage(L.cup, -w / 2, -w / 2, w, w); c.restore();
-      [[-120, -114], [135, -52], [-68, 94], [86, 125], [26, -161]].forEach(([dx, dy], i) => { const q = Math.max(0, Math.sin(time * 2.4 + i * 2.1)) * 20; if (q < 1) return; c.fillStyle = '#fff'; c.beginPath(); for (let j = 0; j < 8; j++) { const a = j * Math.PI / 4, z = j % 2 ? q * 0.22 : q; c.lineTo(CX + dx + Math.cos(a) * z, CY + dy + Math.sin(a) * z); } c.closePath(); c.fill(); });
+      const s = 1 + 0.025 * Math.sin(time * 2.2), w = 400 * s; c.save(); c.translate(CX, CY + Math.sin(time * 1.8) * 9); c.rotate(Math.sin(time * 1.4) * 0.03); c.drawImage(L.cup, -w / 2, -w / 2, w, w); c.restore();
+      [[-92, -88], [104, -40], [-52, 72], [66, 96], [20, -124]].forEach(([dx, dy], i) => { const q = Math.max(0, Math.sin(time * 2.4 + i * 2.1)) * 20; if (q < 1) return; c.fillStyle = '#fff'; c.beginPath(); for (let j = 0; j < 8; j++) { const a = j * Math.PI / 4, z = j % 2 ? q * 0.22 : q; c.lineTo(CX + dx + Math.cos(a) * z, CY + dy + Math.sin(a) * z); } c.closePath(); c.fill(); });
       c.drawImage(L.fg, 0, 0); c.restore();
     }
     // เคลื่อนไหวเฉพาะตอนที่เห็นใบเกียรติบัตรบนจอ
@@ -1568,8 +1569,8 @@
         closeCelebrate();
         const m = document.createElement('div'); m.id = 'celebrate-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', `ได้รับ${sc.trophy.name}`);
         m.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(15,10,50,.78);overflow:auto;padding:16px;display:flex';
-        m.innerHTML = `<div style="margin:auto;width:min(1040px,100%,calc((100vh - 130px) * 1.77));min-width:min(300px,100%)">
-          <canvas class="cert-cv" width="800" height="450" role="img" aria-label="${sc.trophy.name} ดาวสะสม ${sc.total} จาก 14 ดวง" style="width:100%;height:auto;aspect-ratio:16/9;display:block;border-radius:clamp(12px,2vw,24px);box-shadow:0 20px 50px rgba(0,0,0,.5)"></canvas>
+        m.innerHTML = `<div style="margin:auto;width:min(1040px,100%,calc((100vh - 130px) * 1.416));min-width:min(300px,100%)">
+          <canvas class="cert-cv" width="800" height="565" role="img" aria-label="${sc.trophy.name} ดาวสะสม ${sc.total} จาก 14 ดวง" style="width:100%;height:auto;aspect-ratio:160/113;display:block;border-radius:clamp(12px,2vw,24px);box-shadow:0 20px 50px rgba(0,0,0,.5)"></canvas>
           <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px">${sc.allDone ? '<button onclick="downloadCertificate()" class="btn-gold" style="width:auto;padding:10px 20px">🏆 ดาวน์โหลด</button>' : ''}<button onclick="closeCelebrate()" class="font-heading" style="background:#fff;color:#1E1B4B;border-radius:16px;padding:12px 26px;font-weight:700;font-size:16px;cursor:pointer">${sc.trophy.key === 'gold' ? 'ปิด' : 'ไปต่อ เก็บดาวเพิ่ม'}</button></div></div>`;
         m.onclick = e => { if (e.target === m) closeCelebrate(); };
         document.body.appendChild(m); startCert(); Cheer.play(sc.trophy.key);
